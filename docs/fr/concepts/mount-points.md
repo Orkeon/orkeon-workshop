@@ -48,9 +48,10 @@ Quand un skill générateur crée une équipe, il décide des points de montage 
    dans `library/mount-schemes/`, sinon le schéma générique — `/workspace` pour lire et `/output` pour
    écrire — et précise qu'il s'agit d'une proposition.
 
-Neuf racines sont celles du runner, qui les monte lui-même, et sont refusées : `/crew`, `/script`,
+Dix racines sont celles du runner, qui les monte lui-même, et sont refusées : `/crew`, `/script`,
 `/llm-logs`, `/llm-mock`, `/llm-cassette`, `/sandbox`, `/state` (son magasin de points de reprise), `/runs`
-(son historique d'exécutions) et `/credentials`. Depuis Orkeon 1.2.0, `orkeon run` refuse un montage qui
+(son historique d'exécutions), `/credentials` et, depuis Orkeon 1.5.0, `/credential-files` (les fichiers
+d'identification des comptes de messagerie instantanée). Depuis Orkeon 1.2.0, `orkeon run` refuse un montage qui
 porte l'un de ces noms : l'état propre d'une équipe en prend donc un autre — `/registry` dans l'exemple
 ci-dessus. Un point de montage `/plugins` doit être en lecture seule (`"access": "ro"`) :
 `orkeon-harness-run` charge les plugins qu'il y trouve.

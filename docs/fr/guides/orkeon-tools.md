@@ -44,8 +44,8 @@ l'entrée de `.mcp.json` ne tient que jusqu'à la synchronisation suivante (une 
 ## Ce qui est servi
 
 `orkeon-mcp` se termine en `orkeon mcp serve`, avec le dossier de la session monté en lecture et écriture
-sur `/workspace` et une courte liste d'outils — 40 sur l'Orkeon de l'image (1.4.0), sur
-les 111 que le serveur peut servir :
+sur `/workspace` et une courte liste d'outils — 40 sur l'Orkeon de l'image (1.5.0), sur
+les 122 que le serveur peut servir :
 
 | Groupe | Outils |
 |---|---|
@@ -57,8 +57,10 @@ les 111 que le serveur peut servir :
 | avec une clé dans l'environnement | `web_search` avec `TAVILY_API_KEY`, `brave_search` avec `BRAVE_API_KEY` |
 
 **Jamais servis par défaut** : les outils de fichiers, d'édition et de shell d'Orkeon. Claude Code a les
-siens, et les hooks du harnais ne voient que ceux-là. Ni les outils d'e-mail et de stockage en ligne, les
-bases de données, le bus d'événements.
+siens, et les hooks du harnais ne voient que ceux-là. Ni les outils d'e-mail, de stockage en ligne et de
+Microsoft Teams, le navigateur (`browser`), les bases de données, le bus d'événements. `human_input` et
+`chat_attach`, qui ne répond que dans une conversation d'`orkeon-host`, ne sont jamais servis, même avec
+`WORKSHOP_MCP_TOOLS=all`.
 
 ```bash
 orkeon-mcp --print-tools           # la liste que ce conteneur servirait, un nom par ligne
@@ -91,7 +93,7 @@ Une clé de recherche est un secret d'outil, hors des deux [modes des clés de m
   `Parameter '<name>' has invalid type. Expected: array` à un argument qui est un tableau (`edge_kinds` de
   `dependency_graph`, par exemple), et `rag_ingest` n'ingère rien quand on lui en donne un (V-60, V-62).
   Orkeon le corrige dans la 1.3.0 ([Orkeon#402](https://github.com/Orkeon/orkeon/issues/402)) ; l'image porte
-  la 1.4.0, qui le garde (V-63, V-65, V-66) : un Orkeon 1.2.0 remis par `orkeon-update` ramène le refus.
+  la 1.5.0, qui le garde (V-63, V-65, V-66, V-70) : un Orkeon 1.2.0 remis par `orkeon-update` ramène le refus.
 - **L'index de code écrit dans votre dossier.** Son cache va sous `.orkeon/`, à la racine du dossier. Le
   `.gitignore` de l'atelier le liste ; un atelier versionné avec git avant novembre 2026 reçoit la ligne à
   son prochain démarrage ([Mettre à jour](./updating.md#le-harnais)) ; dans une copie de travail, le

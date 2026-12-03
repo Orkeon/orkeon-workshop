@@ -3,15 +3,15 @@
 *English · [Français](../fr/guides/orkeon-code.md)*
 
 Besides Orkeon itself, the image carries two products of the Orkeon family, each at a pinned version
-(D110, D111). Orkeon Code is at its first stable release, 1.0.0 (2026-11-23), written for Orkeon 1.4.0;
-since its release 1.0.0-rc.3 the image no longer builds it from a commit of its `main` (D115). Orkeon
-Studio is its tag v1.4.0, released the same day:
+(D110, D111). Orkeon Code is at its release 1.1.0 (2026-12-01), written for Orkeon 1.5.0; since its
+release 1.0.0-rc.3 the image no longer builds it from a commit of its `main` (D115). Orkeon Studio is its
+tag v1.5.0, released the same day:
 
 | Product | Version in the image | Commands | What it is |
 |---|---|---|---|
-| Orkeon | 1.4.0, the CLI published on nuget.org (`orkeon --version`: `orkeon 1.4.0`) | `orkeon` | the runtime of your teams |
-| Orkeon Code | 1.0.0, its first stable release | `orkeon-code`, `orkeon-code-run` | a coding agent built on Orkeon |
-| Orkeon Studio | 1.4.0, its two terminal applications | `orkeon-studio-config`, `orkeon-studio-run` | a settings editor and a team launcher |
+| Orkeon | 1.5.0, the CLI published on nuget.org (`orkeon --version`: `orkeon 1.5.0`) | `orkeon` | the runtime of your teams |
+| Orkeon Code | 1.1.0 | `orkeon-code`, `orkeon-code-run` | a coding agent built on Orkeon |
+| Orkeon Studio | 1.5.0, its two terminal applications | `orkeon-studio-config`, `orkeon-studio-run` | a settings editor and a team launcher |
 
 Studio's desktop application stays Windows-only: it is not in the image, and it still opens the teams of
 your folder from Windows ([The workshop](../concepts/workshop.md)).
@@ -136,15 +136,22 @@ own work.
 
 - **Without a model, no Orkeon Code**, and so no spec, plan, batch and audit chain: with neither a key
   nor a local model, Claude Code works alone.
-- **What 1.0.0 brings.** Since 1.0.0-rc.3: a read-only explorer the main loop can spawn, and 8 spawns a
+- **What 1.1.0 brings.** `/dev-spec` and `/dev-change` ask their open questions together in a form, one
+  tab per question (at most four a form), each option with a line saying what choosing it implies, the
+  recommended one first, and a free answer on every tab; a tab left empty keeps its question open. Nobody
+  answering — no reply at all, a launch from Claude Code included — stops the round at once: every question
+  stays in the file and the step ends on `BLOCKED — nobody answered the questions`. The form needs Orkeon
+  1.5.0, which the image carries. Its tool and docker modes now offer the `browser` tool and the chat tools.
+  Its changelog says the rest.
+- **What 1.0.0 brought.** Since 1.0.0-rc.3: a read-only explorer the main loop can spawn, and 8 spawns a
   turn (#122); its crews' budgets and profile names follow what Orkeon now refuses, `auto` among them
   (#124); the tool bridge in its docker mode, the Firefox of your machine for a session in a container
   (#125); Orkeon's own pruning and System One pick behind `compaction.prune` and `route.agents`, and an
   example of the experimental `agent-cli` provider (#126); its pin on Orkeon 1.4.0 (#128). Its changelog
   says the rest.
-- **Its runtime.** In this image it runs on the `orkeon-repl` of the Orkeon release 1.4.0, taken from the
-  release archive: its own runtime download still names no runtime (V-61, V-67; its `.orkeon-runtime` is
-  blank at 1.0.0), and it says so. The command `orkeon-code-run` calls its `orkeon-code run`, which the
+- **Its runtime.** In this image it runs on the `orkeon-repl` of the Orkeon release 1.5.0, taken from the
+  release archive: its own runtime download still names no runtime (V-61, V-67, V-70; its `.orkeon-runtime` is
+  blank at 1.0.0 and 1.1.0), and it says so. The command `orkeon-code-run` calls its `orkeon-code run`, which the
   image took from a commit of its `main` until 1.0.0-rc.3 (D115, V-63, V-65, V-67).
 - **What was measured** (V-61): an untrusted folder refused, then `main-loop` in `plan` mode on a local
   model answering in about ten seconds. Not measured: `dev-plan`, `dev-verify` and `dev-learn` to their

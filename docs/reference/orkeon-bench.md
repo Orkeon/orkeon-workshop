@@ -32,9 +32,9 @@ the team folder and its `mounts.json`.
 
 ```console
 $ orkeon-bench doctor
-orkeon-bench 0.1.0 — references established on Orkeon 1.4.0
-PASS  orkeon CLI on PATH              orkeon 1.4.0
-PASS  orkeon tool catalogue           112 tools
+orkeon-bench 0.1.0 — references established on Orkeon 1.5.0
+PASS  orkeon CLI on PATH              orkeon 1.5.0
+PASS  orkeon tool catalogue           124 tools
 PASS  esbuild on PATH                 0.25.12
 PASS  PyYAML importable by python3    python3 ok
 WARN  Ollama reachable                http://127.0.0.1:11434/api/tags: ECONNREFUSED (OLLAMA_MODE=off?)
@@ -44,7 +44,7 @@ PASS  orkeon.d.ts typings             /usr/local/share/orkeon/typings/orkeon.d.t
 PASS  workshop layout                 /workspace
 PASS  stray settings files            none in the teams, nor above /workspace/teams
 PASS  sandboxes left by a killed run  none
-PASS  Orkeon Code                     orkeon-code 1.0.0 …
+PASS  Orkeon Code                     orkeon-code 1.1.0 …
 PASS  Orkeon Studio (terminal)        <the first line of orkeon-studio-config --version>
 PASS  Orkeon MCP server               40 tools served to Claude Code
 Result: OK
@@ -359,12 +359,13 @@ model: a throw-away crew whose single agent lists all the tools runs once agains
 answers `OK` — no model is called, nothing is paid. It prints a Markdown table (required arguments in
 bold), or with `--json` the entries as sent. Exit 1 when a listed tool never reached the model.
 
-Orkeon lists the `email_*` and `drive_*` tools to an agent only with a ready account, so the throw-away
-run declares a probe mailbox and a probe OneDrive account of its own — unreachable local endpoints, a
-placeholder token file in the run's temporary folder, removed with it — and drops the caller's
-`Orkeon__Tools__Email__*` and `Orkeon__Tools__Drive__*` variables: no account is contacted. The decision
-variables are dropped too, so `system_one_decide`, registered only beside an active decision provider, is
-not listed — 112 tools at Orkeon 1.2.0, 1.3.0 and 1.4.0.
+Orkeon lists the `email_*`, `drive_*` and, since 1.5.0, `chat_*` tools to an agent only with a ready
+account, so the throw-away run declares a probe mailbox, a probe OneDrive account and a probe Microsoft
+Teams account of its own — unreachable local endpoints, placeholder token files in the run's temporary
+folder, removed with it — and drops the caller's `Orkeon__Tools__Email__*`, `Orkeon__Tools__Drive__*` and
+`Orkeon__Tools__Chat__*` variables: no account is contacted. The decision variables are dropped too, so
+`system_one_decide`, registered only beside an active decision provider, is not listed — 124 tools at
+Orkeon 1.5.0, 112 at 1.2.0, 1.3.0 and 1.4.0.
 
 ```console
 $ orkeon-bench tools dump | head -n 4

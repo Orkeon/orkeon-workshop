@@ -6,10 +6,11 @@ import { DomainError } from '../errors.js';
  * Roots the runner mounts itself; forbidden as team mounts (plan § 3.5). Orkeon 1.2.0, `orkeon run`
  * (`RunnerExecution`, `RunCommand`, checked on the CLI): a crew run reserves `/crew`, a script run
  * `/script`, and both `/llm-logs`, `/llm-mock`, `/llm-cassette`, `/sandbox`, `/state` (the checkpoint
- * store), `/runs` (the run history) and `/credentials`. A team is refused the union: it may become a
- * script, and its mounts must not change name then.
+ * store), `/runs` (the run history), `/credentials` and, since 1.5.0, `/credential-files` (the
+ * credential files of the chat accounts, `RunnerVirtualRoots.CredentialFiles`, checked on the CLI).
+ * A team is refused the union: it may become a script, and its mounts must not change name then.
  */
-export const RESERVED_VIRTUAL_ROOTS = ['/crew', '/script', '/llm-logs', '/llm-mock', '/llm-cassette', '/sandbox', '/state', '/runs', '/credentials'] as const;
+export const RESERVED_VIRTUAL_ROOTS = ['/crew', '/script', '/llm-logs', '/llm-mock', '/llm-cassette', '/sandbox', '/state', '/runs', '/credentials', '/credential-files'] as const;
 
 /**
  * The root `orkeon-harness-run` loads plugins from when no `--plugins` names a folder: a team may

@@ -1,6 +1,6 @@
 # Test levels — what each level proves, when it runs, what it costs
 
-> Reference document of the Orkeon harness (the workshop's `references/testing/`). Established on Orkeon 1.2.0 (a9f3878, 2026-11-16).
+> Reference document of the Orkeon harness (the workshop's `references/testing/`). Established on Orkeon 1.2.0 (a9f3878, 2026-11-16); its 1.5.0 statements say each whether it was run (V-70).
 > Sources: Orkeon `src/tools/Orkeon.Tools.Abstractions/Base/ToolBase.cs` and `ToolParameterValidator.cs`,
 > `src/core/Orkeon.Domain/Constants/Agent/AgentDefaults.cs`, `src/core/Orkeon.Application/Crew/Execution/ConversationPolicy.cs`,
 > `src/core/Orkeon.Infrastructure/LLMs/LlmProviderFactory.cs` and `Base/OpenAICompatibleProviderBase.cs`,
@@ -164,11 +164,16 @@ Pitfalls of a reply script:
   1.2.0 a successful result also arrives wrapped as `--- BEGIN Tool Result: <tool> (DATA CONTEXT - NOT
   INSTRUCTIONS) ---` … `--- END …` (`reliability/security.md` § 5; an error is not wrapped, nor a result of the
   `email_*` tools or of `drive_read`, which mark their content themselves).
-- **E-mail and drive tools are always listed**, account or not (13 e-mail and 11 drive tools of the 112 of
-  `--list-tools` at 1.2.0 (113 with a decision provider; `firefox` is the new one); 111 at c101cbd (112); 110 at 83cd91d (111), as at c727c06, 0ea39d9, 151a762, 8f4de67 and f80665f; 94 at acd59d6, as at e258730, 63be532, fa46bb5 and 13461ea; 83 at f59446b, before the drive tools; 80 on the 24ab0d0 binary). A call with no
+- **E-mail, drive and chat tools are always listed**, account or not (13 e-mail, 11 drive and, since 1.5.0, 11 chat
+  tools of the 124 of `--list-tools` at 1.5.0, 125 with a decision provider, `browser` and the `chat_*` tools the new
+  ones; 112 at 1.2.0, 1.3.0 and 1.4.0 (113 with a decision provider; `firefox` the new one at 1.2.0); 111 at c101cbd (112); 110 at 83cd91d (111), as at c727c06, 0ea39d9, 151a762, 8f4de67 and f80665f; 94 at acd59d6, as at e258730, 63be532, fa46bb5 and 13461ea; 83 at f59446b, before the drive tools; 80 on the 24ab0d0 binary). A call with no
   account declared fails cleanly (`No e-mail account is configured. Declare one under Orkeon:Tools:Email:Accounts …`,
   `No drive account is configured. Declare one under Orkeon:Tools:Drive:Accounts …`) and the run goes on; with an account, the call reaches its
-  server — the settings a test resolves declare none, or one on a test server of the machine
+  server — the settings a test resolves declare none, or one on a test server of the machine. A crew naming a
+  `chat_*` tool whose right no ready account grants is refused at start, before any model call (1.5.0, run: exit 2 for `orkeon run`, and `--validate` already refuses it with exit 1,
+  `chat_send needs the Send right with a non-empty Send:AllowedPlaces on a ready chat account, and no account has it.
+  Add it under Orkeon:Tools:Chat:Accounts:<name>:Rights and Send.`): its scenarios need a chat account on the
+  test settings, which no test server of the machine serves — keep chat tools out of a team the bench runs
   (`testing/synthetic-data.md` § 11).
 - **The scripted model never corrects itself**: a wrong call stays wrong. L2 proves the wiring the
   script describes, nothing more.

@@ -36,9 +36,10 @@ UNAVAILABLE_TOOLS = {"slack_send_message", "slack_read_messages", "spawn_agent",
 MAX_EXECUTION_SECONDS = 4294967
 # The virtual roots of the runner, which no mount point of a team may take: `orkeon run` refuses the mount at
 # start ("'/state' is a virtual root reserved by the runner", Orkeon 1.2.0, checked on the CLI: /crew, /llm-logs,
-# /llm-mock, /llm-cassette, /sandbox, /state, /runs, /credentials), /script on the scripting path. The same list
-# as the bench's (`RESERVED_ROOTS`, virtual-root.ts) and check_team.py's.
-RESERVED_ROOTS = ("/crew", "/script", "/llm-logs", "/llm-mock", "/llm-cassette", "/sandbox", "/state", "/runs", "/credentials")
+# /llm-mock, /llm-cassette, /sandbox, /state, /runs, /credentials; /credential-files since 1.5.0), /script on the
+# scripting path. The same list as the bench's (`RESERVED_ROOTS`, virtual-root.ts) and check_team.py's.
+RESERVED_ROOTS = ("/crew", "/script", "/llm-logs", "/llm-mock", "/llm-cassette", "/sandbox", "/state", "/runs", "/credentials",
+                  "/credential-files")
 # The Studio card of a team (`ConventionalNames.TeamSidecarFile`, Orkeon 1.2.0); `studio-team.json` before
 # 1.0.0-rc.7, a name Orkeon Studio still reads and `orkeon-bench scaffold` carries over.
 TEAM_CARD = "team.json"
@@ -49,7 +50,7 @@ LEGACY_TEAM_CARD = "studio-team.json"
 # other key refuses the load. `get()` still finds a value whatever its spelling.
 KEYS = {
     "crew": "name goal process verbose memory memoryProvider planning managerAgent "
-            "graph llm rag links mounts announceMounts anchors maxRpm budget decision",
+            "graph llm rag links mounts files announceMounts anchors maxRpm budget decision",
     "agent": "role goal backstory workingRoot filesystem announceMounts permissionMode tools allowDelegation maxIter maxRpm "
              "maxExecutionTime verbose llm guardrails knowledge skills compaction",
     "task": "description expectedOutput agent tools dependencies asyncExecution retry humanInput context "
@@ -58,7 +59,7 @@ KEYS = {
     "llmOverride": "profile responseFormat responseSchema temperature maxTokens topP thinking cache",
     "thinking": "enabled effort budgetTokens",
     "responseSchema": "name schema strict",
-    "cache": "system tools ttl",
+    "cache": "system tools conversation ttl",
     "deliverable": "path source format sanitize schemaPath schemaInline",
     "guardrails": "preset header rules toolRules",
     "retry": "attempts backoffMs backoff",
@@ -79,6 +80,8 @@ KEYS = {
     "without": "agent instructions",
     "compaction": "enabled triggerShare prune",
     "question": "choice score noul instructions",
+    # Orkeon 1.5.0 (checked on the CLI, V-70): the folders a crew opens to the people who talk to it (#485).
+    "crewFile": "path download upload",
 }
 ENUMS = {
     "process": {"sequential", "hierarchical", "parallel", "consensual", "graph", "autonomous"},
@@ -566,8 +569,9 @@ def check_compaction(report, where, compaction):
 
 def check_cache(report, where, cache):
     """The prompt-cache block (`LlmCacheConfig.Request`, Orkeon 1.2.0): a `ttl` other than 5m or 1h fails the
-    load, and so does a `ttl` with neither `system` nor `tools` (since 0ea39d9); a block that marks nothing cacheable
-    and has no ttl (`cache: {}`) is the explicit off, which also turns the host's `Llm:Cache` off."""
+    load, and so does a `ttl` with neither `system` nor `tools` (since 0ea39d9) nor, since 1.5.0, `conversation`
+    (#490: left out, it follows `system` and `tools` in a tool loop; checked on the CLI, V-70); a block that marks
+    nothing cacheable and has no ttl (`cache: {}`) is the explicit off, which also turns the host's `Llm:Cache` off."""
     check_keys(report, where, cache, "cache")
     if not isinstance(cache, dict):
         return
@@ -575,10 +579,10 @@ def check_cache(report, where, cache):
     if ttl is not None and str(ttl) not in ("5m", "1h"):
         report.error(where, f"cache ttl must be 5m or 1h, not '{ttl}' — Orkeon refuses the crew at load since main at "
                             "f80665f; leave it out for the vendor default")
-    if ttl is not None and get(cache, "system") is not True and get(cache, "tools") is not True:
-        report.error(where, "cache ttl caches nothing on its own: mark the system prompt or the tools as well. Orkeon "
-                            "refuses the crew at load since main at 0ea39d9 — set system: true or tools: true, or remove "
-                            "the ttl (cache: {} is the explicit off)")
+    if ttl is not None and all(get(cache, key) is not True for key in ("system", "tools", "conversation")):
+        report.error(where, "cache ttl caches nothing on its own: mark the system prompt, the tools or the conversation "
+                            "as well. Orkeon refuses the crew at load since main at 0ea39d9 — set system: true, tools: true "
+                            "or conversation: true, or remove the ttl (cache: {} is the explicit off)")
 
 
 def check_guardrails(report, where, block):
@@ -777,6 +781,13 @@ def check_profile(report, where, profile):
     report.warn(where, f"profile '{name}': {studio}; a remote profile makes every run of the team remote for the run gate")
 
 
+# Deprecated names Orkeon still registers, with the name that replaces them (Orkeon 1.5.0, #440: removed at the next
+# major version; checked on the CLI, V-70).
+DEPRECATED_TOOLS = {"firefox": "browser"}
+# Tools that fail outside a chat conversation of orkeon-host (Orkeon 1.5.0, #485): a run by orkeon run or Studio has none.
+HOST_CONVERSATION_TOOLS = ("chat_attach",)
+
+
 def check_tools(report, where, tools, catalogue):
     if tools is None:
         return
@@ -794,6 +805,13 @@ def check_tools(report, where, tools, catalogue):
             report.error(where, "'brave_search' only exists when BRAVE_API_KEY is set — use web_search")
         elif tool not in catalogue:
             report.error(where, f"unknown tool '{tool}' (see `orkeon run --list-tools`)")
+        elif tool in DEPRECATED_TOOLS:
+            report.warn(where, f"'{tool}' is a deprecated name of '{DEPRECATED_TOOLS[tool]}' since Orkeon 1.5.0, removed at "
+                               f"its next major version — write '{DEPRECATED_TOOLS[tool]}' (and Orkeon:Tools:Browser for "
+                               "Orkeon:Tools:Firefox in the settings)")
+        elif tool in HOST_CONVERSATION_TOOLS:
+            report.warn(where, f"'{tool}' sends files to the chat conversation of orkeon-host the run answers, and fails "
+                               "in any other run (orkeon run, Studio, the bench)")
 
 
 class CrewLoader(yaml.SafeLoader):
@@ -1393,6 +1411,9 @@ def check_settings_content(report, where, entries):
         if lowered == "orkeon:tools:drive:credentialsdirectory" and valued:
             report.error(where, f"{key} moves the OAuth tokens of the drive accounts out of the machine's folder, where no mount "
                                 "point may reach them")
+        if lowered == "orkeon:tools:chat:credentialsdirectory" and valued:
+            report.error(where, f"{key} moves the OAuth tokens of the chat accounts out of the machine's folder, where no mount "
+                                "point may reach them")
         if lowered in ("security:url:blockprivateips", "security:url:resolvedns") and str(value).strip().lower() == "false":
             report.error(where, f"{key} is false: the web tools would reach the private network, the host and the cloud "
                                 "metadata (security.md § 4)")
@@ -1420,6 +1441,9 @@ def check_settings_content(report, where, entries):
         if re.fullmatch(r"orkeon:tools:drive:accounts:[^:]+:share:allowedrecipients:\d+", lowered) and str(value).strip() == "*":
             report.warn(where, f"{key} is '*': the drive account may share with anyone — name the recipients the need allows "
                                "(security.md § 3)")
+        if re.fullmatch(r"orkeon:tools:chat:accounts:[^:]+:(send|read):allowedplaces:\d+", lowered) and str(value).strip() == "*":
+            report.warn(where, f"{key} is '*': the chat account may reach every place it can see — name the chats and channels "
+                               "the need allows (security.md § 3)")
 
 
 def machine_settings():
@@ -1439,25 +1463,26 @@ def check_shell(report, settings, places):
     Orkeon's Auto mode turns it off since fa46bb5 - and with Confinement:Mode None: `cat` reads any file the run
     can read, whatever the mount points (security.md § 7). Elsewhere (Studio on Windows, a host outside a
     container) Orkeon confines it by default, but the team is checked for the run it gets here. A team
-    with no settings file of its own (None) runs on the machine's settings, and on their mail and drive
-    accounts. The OAuth tokens of both families
+    with no settings file of its own (None) runs on the machine's settings, and on their mail, drive and chat
+    accounts. The OAuth tokens of the three families
     are plain JSON under the host's credentials root, shielded from the file tools, not from a shell
-    (Orkeon 1.2.0: FileSystemDriveTokenStore, as the e-mail store)."""
+    (Orkeon 1.2.0: FileSystemDriveTokenStore, as the e-mail store; 1.5.0: FileSystemChatTokenStore, #446)."""
     holder = "a team that holds a {} account"
     if settings is None and places:
         settings, holder = machine_settings(), "a team that runs on the machine's settings, which hold a {} account"
     keys = [key.lower() for key, _ in settings or []]
-    kinds = [kind for kind, prefix in (("mail", "orkeon:tools:email:accounts:"), ("drive", "orkeon:tools:drive:accounts:"))
+    kinds = [kind for kind, prefix in (("mail", "orkeon:tools:email:accounts:"), ("drive", "orkeon:tools:drive:accounts:"),
+                                                 ("chat", "orkeon:tools:chat:accounts:"))
              if any(key.startswith(prefix) for key in keys)]
     for where in places:
         if kinds:
-            report.error(where, f"shell_command in {holder.format(' and '.join(kinds))}: `cat` reads the OAuth tokens of the "
+            report.error(where, f"shell_command in {holder.format(', '.join(kinds[:-1]) + ' and ' + kinds[-1] if len(kinds) > 1 else kinds[0])}: `cat` reads the OAuth tokens of the "
                                 "account, the settings and, through /proc, the model's key, whatever the mount points, wherever "
                                 "the shell runs unconfined (a container, the workshop's included) — give the agent the file "
                                 "tools instead (security.md § 7)")
         else:
             report.warn(where, "shell_command is confined by nothing in a container, the workshop's included: `cat` reads "
-                               "the settings, the OAuth tokens of the mail and drive accounts, the credentials of Claude Code and, through /proc, the model's key, "
+                               "the settings, the OAuth tokens of the mail, drive and chat accounts, the credentials of Claude Code and, through /proc, the model's key, "
                                "whatever the mount points — give it to no agent that reads untrusted input (security.md § 7)")
 
 
@@ -1569,6 +1594,92 @@ def check_settings(report, team):
             report.warn(where, "RateLimiting.QueueLimit defaults to 5: beyond that, a parallel crew's calls are refused "
                                "— set it to 32")
     return entries
+
+
+# A crew's `files:` block, the folders orkeon-host opens to the people who talk to it (Orkeon 1.5.0, checked on the
+# CLI, V-70). `orkeon run --validate` refuses what `CrewFileFolder.RefusalOf` and `CrewFilesBlock.Faults` refuse; the
+# host alone judges the folder against the mounts of the crew (`CrewFileFolders.Refusal`), and closes them all then.
+FILES_KEYS = ("path", "download", "upload")
+HOST_CREWS_ROOT = re.compile(r"/crews(-[0-9]+)?(/|$)", re.IGNORECASE)
+
+
+def files_path_refusal(value):
+    """Why Orkeon refuses the path of a `files:` entry (`CrewFileFolder.RefusalOf`, Orkeon 1.5.0), or None."""
+    if value is None or not str(value).strip():
+        return "the path is missing"
+    value = str(value)
+    if value[0] != "/":
+        return "a virtual path starts with '/'"
+    if any(c < " " or "\x7f" <= c <= "\x9f" for c in value):
+        return "a path holds no control character"
+    if "\\" in value or ":" in value:
+        return "a virtual path holds no '\\' and no ':'"
+    if not value.strip("/"):
+        return "'/' is no folder: name one under a mount"
+    if any(not s or s[-1] in ". " or s[0] == " " for s in value.rstrip("/")[1:].split("/")):
+        return "a segment is empty, is '.' or '..', or starts or ends where a file system trims it"
+    return None
+
+
+def check_files_block(report, where, block, points):
+    """A `files:` block as `RawLoader` reads it (scalars as written), the rules of `orkeon run --validate` as errors;
+    with the team's mount points, what orkeon-host refuses as warnings (`points` empty: not judged)."""
+    if block is None:
+        return
+    if not isinstance(block, list):
+        report.error(where, "files: is a list of folders ({ path, download, upload }) — Orkeon refuses the crew at load")
+        return
+    seen = set()
+    for index, entry in enumerate(block):
+        entry = {} if entry is None else entry  # a lone "-" is an entry without a path
+        if not isinstance(entry, dict):
+            report.error(f"{where} files", f"files[{index}] is a mapping {{ path, download, upload }} — Orkeon refuses "
+                                           "the crew at load")
+            continue
+        for key in entry:
+            if str(key) not in FILES_KEYS:
+                report.error(f"{where} files", f"'{key}' is not a key Orkeon reads, and it refuses the crew at load "
+                                               f"(accepted: {', '.join(sorted(FILES_KEYS))})")
+        opens = {}
+        for key in ("download", "upload"):
+            value = entry.get(key)
+            opens[key] = False if yaml_unset(value) else yaml_boolean(value)
+            if opens[key] is None:
+                report.error(f"{where} files", f"{key} is true or false (yes/no, on/off, quoted or not), not '{value}' — "
+                                               "Orkeon refuses the crew at load")
+        path = entry.get("path")
+        if path is not None and not isinstance(path, str):
+            report.error(f"{where} files", f"files[{index}]: the path is a virtual path, such as /output — Orkeon refuses "
+                                           "the crew at load")
+            continue
+        refusal = files_path_refusal(path)
+        if refusal:
+            report.error(f"{where} files", f"files[{index}]: '{path or ''}' is refused: {refusal} — Orkeon refuses the "
+                                           "crew at load")
+            continue
+        folder = path.rstrip("/")
+        if opens["download"] is False and opens["upload"] is False:
+            report.error(f"{where} files", f"'{path}' opens nothing: write 'download: true', 'upload: true', or both — "
+                                           "Orkeon refuses the crew at load")
+        if folder.lower() in seen:
+            report.error(f"{where} files", f"'{path}' is listed twice (a folder is one whatever its case) — Orkeon "
+                                           "refuses the crew at load")
+        seen.add(folder.lower())
+        host = ("/outbox belongs to the conversation, and is always open to download"
+                if folder.lower() == "/outbox" or folder.lower().startswith("/outbox/") else
+                "/inbox belongs to the conversation" if folder.lower() == "/inbox" or folder.lower().startswith("/inbox/")
+                else "/crews holds the crews' definitions" if HOST_CREWS_ROOT.match(folder) else None)
+        # Whatever the case: a file system that folds it may resolve the folder all the same.
+        point = max((p for p in points if folder.lower() == p[0] or folder.lower().startswith(p[0] + "/")),
+                    key=lambda p: len(p[0]), default=None)
+        if host is None and points and point is None:
+            host = f"it lies under no mount point of the team ({', '.join(p[0] for p in points)})"
+        elif host is None and point is not None and opens["upload"] and point[1] == "ro":
+            host = f"upload: true on the read-only mount point {point[0]}"
+        if host:
+            report.warn(f"{where} files", f"'{path}': {host} — `orkeon run --validate` passes it, but orkeon-host "
+                                          "refuses it and opens none of the crew's folders")
+
 
 def check_layout(report, team):
     crew = team / "crew"
@@ -1786,6 +1897,7 @@ def main():
             check_keys(report, f"{where} rag.collections.{name}", collection, "ragCollection")
             check_keys(report, f"{where} rag.collections.{name}.chunking", get(collection, "chunking"), "ragChunking")
         check_keys(report, f"{where} rag.defaults", get(rag, "defaults"), "ragDefaults")
+        check_files_block(report, where, get(raw_config, "files") if isinstance(raw_config, dict) else None, points)
         for link in get(config, "links") or []:
             check_keys(report, f"{where} links", link, "link")
             check_enum(report, f"{where} links", get(link, "direction"), "linkDirection", "direction")

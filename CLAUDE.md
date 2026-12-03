@@ -104,7 +104,7 @@ checked on a build of that commit (`orkeon-update.sh --source <commit> --source-
 then packed into a tool feed). Step 1 still runs: the release that holds the pinned commit ends the
 exception, and so does any later release. Orkeon left it at its release 1.3.0 (2026-11-18, which holds
 1b480bd), Orkeon Code at its release 1.0.0-rc.3 (2026-11-19, which holds 61c72f8): every pin is a
-release again, `ORKEON_CODE_COMMIT` empty (since 2026-11-23: Orkeon 1.4.0, Orkeon Code 1.0.0, Studio 1.4.0).
+release again, `ORKEON_CODE_COMMIT` empty (since 2026-12-02: Orkeon 1.5.0, Orkeon Code 1.1.0, Studio 1.5.0).
 
 ### The image is built and validated only on the user's explicit request
 

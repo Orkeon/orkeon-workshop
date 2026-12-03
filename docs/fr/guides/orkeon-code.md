@@ -3,15 +3,15 @@
 *[English](../../guides/orkeon-code.md) · Français*
 
 Outre Orkeon lui-même, l'image embarque deux produits de la famille Orkeon, chacun à une version épinglée
-(D110, D111). Orkeon Code en est à sa première version stable, la 1.0.0 (2026-11-23), écrite pour
-Orkeon 1.4.0 ; depuis sa version 1.0.0-rc.3, l'image ne le construit plus depuis un commit de son `main`
-(D115). Orkeon Studio est son tag v1.4.0, publié le même jour :
+(D110, D111). Orkeon Code en est à sa version 1.1.0 (2026-12-01), écrite pour Orkeon 1.5.0 ; depuis sa
+version 1.0.0-rc.3, l'image ne le construit plus depuis un commit de son `main` (D115). Orkeon Studio est
+son tag v1.5.0, publié le même jour :
 
 | Produit | Version dans l'image | Commandes | Ce que c'est |
 |---|---|---|---|
-| Orkeon | 1.4.0, la CLI publiée sur nuget.org (`orkeon --version` : `orkeon 1.4.0`) | `orkeon` | le moteur de vos équipes |
-| Orkeon Code | 1.0.0, sa première version stable | `orkeon-code`, `orkeon-code-run` | un agent de code construit sur Orkeon |
-| Orkeon Studio | 1.4.0, ses deux applications de terminal | `orkeon-studio-config`, `orkeon-studio-run` | un éditeur de réglages et un lanceur d'équipes |
+| Orkeon | 1.5.0, la CLI publiée sur nuget.org (`orkeon --version` : `orkeon 1.5.0`) | `orkeon` | le moteur de vos équipes |
+| Orkeon Code | 1.1.0 | `orkeon-code`, `orkeon-code-run` | un agent de code construit sur Orkeon |
+| Orkeon Studio | 1.5.0, ses deux applications de terminal | `orkeon-studio-config`, `orkeon-studio-run` | un éditeur de réglages et un lanceur d'équipes |
 
 L'application de bureau de Studio reste réservée à Windows : elle n'est pas dans l'image, et elle ouvre
 toujours les équipes de votre dossier depuis Windows ([L'atelier](../concepts/workshop.md)).
@@ -139,16 +139,24 @@ relecteur de son propre travail.
 
 - **Sans modèle, pas d'Orkeon Code**, et donc pas de chaîne spécification, plan, tranches et audit : sans
   clé ni modèle local, Claude Code travaille seul.
-- **Ce qu'apporte la 1.0.0.** Depuis la 1.0.0-rc.3 : un explorateur en lecture seule que la boucle
+- **Ce qu'apporte la 1.1.0.** `/dev-spec` et `/dev-change` posent leurs questions ouvertes ensemble dans un
+  formulaire, un onglet par question (quatre au plus par formulaire), chaque option avec une ligne qui dit
+  ce que la choisir implique, la recommandée en premier, et une réponse libre sur chaque onglet ; un onglet
+  laissé vide garde sa question ouverte. Personne ne répond — aucune réponse du tout, un lancement depuis
+  Claude Code compris — et le tour s'arrête aussitôt : chaque question reste dans le fichier et l'étape
+  finit sur `BLOCKED — nobody answered the questions`. Le formulaire demande Orkeon 1.5.0, que l'image
+  embarque. Ses modes outil et docker proposent désormais l'outil `browser` et les outils de discussion. Son
+  journal des modifications dit le reste.
+- **Ce qu'a apporté la 1.0.0.** Depuis la 1.0.0-rc.3 : un explorateur en lecture seule que la boucle
   principale peut lancer, et 8 lancements par tour (#122) ; les budgets et les noms de profil de ses
   équipages suivent ce qu'Orkeon refuse désormais, `auto` compris (#124) ; le pont d'outils dans son mode
   docker, le Firefox de votre machine pour une session dans un conteneur (#125) ; l'élagage et le choix de
   System One d'Orkeon lui-même derrière `compaction.prune` et `route.agents`, et un exemple du fournisseur
   expérimental `agent-cli` (#126) ; son épinglage sur Orkeon 1.4.0 (#128). Son journal des modifications
   dit le reste.
-- **Son moteur.** Dans cette image il tourne sur l'`orkeon-repl` de la version publiée 1.4.0 d'Orkeon, pris
+- **Son moteur.** Dans cette image il tourne sur l'`orkeon-repl` de la version publiée 1.5.0 d'Orkeon, pris
   dans l'archive de la version : son propre téléchargement de moteur ne nomme toujours aucun moteur (V-61,
-  V-67 ; son `.orkeon-runtime` est vide à la 1.0.0), et il le dit. La commande `orkeon-code-run` appelle
+  V-67, V-70 ; son `.orkeon-runtime` est vide à la 1.0.0 et à la 1.1.0), et il le dit. La commande `orkeon-code-run` appelle
   son `orkeon-code run`, que l'image prenait d'un commit de son `main` jusqu'à la 1.0.0-rc.3 (D115, V-63,
   V-65, V-67).
 - **Ce qui a été mesuré** (V-61) : un dossier sans confiance refusé, puis `main-loop` en mode `plan` sur

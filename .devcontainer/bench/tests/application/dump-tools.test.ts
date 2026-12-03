@@ -4,7 +4,14 @@ import { describe, expect, it } from 'vitest';
 
 import { ApplicationError } from '../../src/application/errors.js';
 import { DumpTools } from '../../src/application/use-cases/dump-tools.js';
-import { PROBE_DRIVE_TOKEN_DIGEST, PROBE_DRIVE_TOKEN_IDENTITY, PROBE_PASSWORD_VARIABLE, probeAccounts } from '../../src/domain/tool-probe-accounts.js';
+import {
+  PROBE_CHAT_TOKEN_DIGEST,
+  PROBE_CHAT_TOKEN_IDENTITY,
+  PROBE_DRIVE_TOKEN_DIGEST,
+  PROBE_DRIVE_TOKEN_IDENTITY,
+  PROBE_PASSWORD_VARIABLE,
+  probeAccounts,
+} from '../../src/domain/tool-probe-accounts.js';
 import { FakeEnvironment } from '../fakes/fake-environment.js';
 import { FakeLlmRecorder } from '../fakes/fake-llm-recorder.js';
 import { FakeProcessRunner, failed, succeeded } from '../fakes/fake-process-runner.js';
@@ -82,6 +89,30 @@ describe('DumpTools', () => {
     const token = JSON.parse(written[`/tmp/orkeon-tool-dump-1/credentials/drive/probe-${PROBE_DRIVE_TOKEN_DIGEST}.json`] ?? 'null') as Record<string, unknown>;
     expect(token).toMatchObject({ AccessToken: 'orkeon-bench-probe-placeholder', RefreshToken: 'orkeon-bench-probe-placeholder' });
     expect(await files.exists('/tmp/orkeon-tool-dump-1/credentials')).toBe(false);
+  });
+
+  it('gives the run one ready chat account of its own, every right and every place, and leaves the caller chat accounts out (Orkeon 1.5.0)', async () => {
+    const files = new InMemoryFileSystem();
+    const written: Record<string, string> = {};
+    const processes = new FakeProcessRunner(LISTED);
+    const writeText = files.writeText.bind(files);
+    files.writeText = async (path: string, content: string) => {
+      written[path] = content;
+      await writeText(path, content);
+    };
+    const environment = new FakeEnvironment({ PATH: '/usr/bin', ORKEON_Orkeon__Tools__Chat__Accounts__team__Provider: 'TeamsWebhook' });
+    await new DumpTools(processes, files, environment, new FakeLlmRecorder([REQUEST])).execute();
+    const env = processes.options[1]?.env ?? {};
+    expect(env.ORKEON_Orkeon__Tools__Chat__Accounts__team__Provider).toBeUndefined();
+    expect(env.ORKEON_Orkeon__Tools__Chat__Accounts__probe__Rights).toBe('Read, Send, Edit, Delete, React, Meetings');
+    expect(env.ORKEON_Orkeon__Tools__Chat__Accounts__probe__Send__AllowedPlaces__0).toBe('*');
+    expect(env.ORKEON_Orkeon__Tools__Chat__CredentialsDirectory).toBe('/tmp/orkeon-tool-dump-1/credentials');
+    const token = JSON.parse(written[`/tmp/orkeon-tool-dump-1/credentials/chat/probe-${PROBE_CHAT_TOKEN_DIGEST}.json`] ?? 'null') as Record<string, unknown>;
+    expect(token).toMatchObject({ AccessToken: 'orkeon-bench-probe-placeholder', RefreshToken: 'orkeon-bench-probe-placeholder' });
+  });
+
+  it('names the chat token file as Orkeon ChatCredentialProvider.TokenKey does', () => {
+    expect(createHash('sha256').update(PROBE_CHAT_TOKEN_IDENTITY).digest('hex').slice(0, 12)).toBe(PROBE_CHAT_TOKEN_DIGEST);
   });
 
   it('names the token file as Orkeon DriveCredentialProvider.TokenKey does: the first 12 hex digits of the SHA-256 of the identity', () => {

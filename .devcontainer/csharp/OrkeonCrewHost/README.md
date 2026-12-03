@@ -93,7 +93,8 @@ same rules.
   binds every mount point to `mounts.<name>/<team>/<point>/`, two levels above the team folder
   (next to `teams/`); a set without a folder for the team is an error naming the sets that exist.
 * Refused: the roots reserved to the runner (`/crew`, `/script`, `/llm-logs`, `/llm-mock`,
-  `/llm-cassette`, `/sandbox`, `/state`, `/runs`, `/credentials` - `/state` is the checkpoint store
+  `/llm-cassette`, `/sandbox`, `/state`, `/runs`, `/credentials`, `/credential-files` (since
+  Orkeon 1.5.0) - `/state` is the checkpoint store
   of `orkeon run` and `/runs` its run history: a team keeps its own state under another name, such
   as `/registry`), a duplicate root, an empty list, the `environments` key of the first format,
   a path starting with `~`, `$` or `%` (nothing expands them), a `/plugins` root that is not

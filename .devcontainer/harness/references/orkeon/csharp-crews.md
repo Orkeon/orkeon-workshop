@@ -17,11 +17,11 @@
 > `src/rag/Orkeon.Rag/DependencyInjection/`, `src/tools/Orkeon.Tools.Rag/`,
 > `src/tools/Orkeon.Tools.Email/DependencyInjection/`, `docs/getting-started/bootstrap.md`,
 > `docs/architecture/domain-events.md`, `docs/reference/opt-in-subsystems.md`, `docs/reference/experimental-apis.md`,
-> `docs/reference/limitations.md`, `docs/reference/stability.md`, `docs/tools/new-tool-pattern.md`, `CHANGELOG.md` (`[1.0.0-rc.7]` to `[1.4.0]`). Harness: the image's C# README (`/usr/local/share/orkeon-harness/csharp/README.md`),
+> `docs/reference/limitations.md`, `docs/reference/stability.md`, `docs/tools/new-tool-pattern.md`, `CHANGELOG.md` (`[1.0.0-rc.7]` to `[1.5.0]`). Harness: the image's C# README (`/usr/local/share/orkeon-harness/csharp/README.md`),
 > the template `OrkeonCrewHost/` next to it, `.claude/harness/VERIFICATIONS.md` (V-04, V-05, V-08), plan § 8.3.
 > The template was written against 24ab0d0; where 1.2.0 changes what it relies on, this document says so. What 1.2.0
 > changed (§ 5 "Since rc.7", § 7.3, the builder table) was read in the sources and the CHANGELOG on 2026-11-17, not
-> compiled against a template; what 1.4.0 (0389fd2, 2026-11-23) changed is in § 5 "Since 1.4.0", its API compiled in a probe (V-69); 1.3.0 breaks nothing (its CHANGELOG). The facts older than rc.7 stand as read at their dates.
+> compiled against a template; what 1.4.0 (0389fd2, 2026-11-23) changed is in § 5 "Since 1.4.0", its API compiled in a probe (V-69); what 1.5.0 (5efd1e6, 2026-12-01) changes for a C# host is in § 5 "Since 1.5.0", read in the CHANGELOG, the templates built against its packages (V-70); 1.3.0 breaks nothing (its CHANGELOG). The facts older than rc.7 stand as read at their dates.
 
 A C# team is a console program that wires Orkeon itself, loads or builds the crew, runs it and reports
 like `orkeon run`. This document says when to choose it, how the template does it, the order the wiring
@@ -314,6 +314,24 @@ packages, V-69; what `Build()` enforces and the behaviour read in the sources an
   (`DecisionCircuit.OfHost(services)`).
 - **Behaviour** **[breaking]**: a profile registered as `auto` refuses the start (#434), and the agent loops compact a
   long conversation by default (#432, `Orkeon:Compaction:Enabled`).
+
+Since 1.5.0 (CHANGELOG `[1.5.0]`, **[breaking]** where marked; read there, the templates built against the 1.5.0
+packages unchanged, V-70):
+
+- **Recompile** **[breaking]**: `CommandInstanceState` has a sixth value, `Queued` (#502), and `IndexBuildPhase` a
+  seventh, `Done` (#515): a `switch` over either must handle it. A script's tools (`toolBuilder()`) belong to the crew
+  that defines them and no longer enter `IToolRegistry` (#484): a custom `ICrewFactory`, or a tool that looked one up
+  there, no longer finds it, and hands the crew to `CrewFactory` instead.
+- **Behaviour** **[breaking]**: an `LlmCacheConfig` that caches `system` or `tools` now caches the conversation of a
+  tool loop too on Anthropic (#490; `CacheConversation = false` keeps the former calls, `LlmCacheConfig.SystemPrompt()`
+  leaves it off); `RawThinkingBlocks` holds the assistant turn in order, `text` blocks and `tool_use` placeholders
+  included (#498); the browser tool is `browser`, `firefox` and `Orkeon:Tools:Firefox` its deprecated names (#440,
+  `FirefoxToolOptions.Engine`).
+- **New**: `IHumanInputProvider.GetFormAsync` (#514; by default the questions one after the other,
+  `HumanInputForms.AskOneByOneAsync`) — a provider that decorates another must forward it —, `HumanInputForms.NoteNoReply`
+  and `ListenForNoReplyAsync` (#519), `IChoiceConsole.CanAskForms` and `AskFormAsync` (default: not supported);
+  `CrewConfiguration.Files` and `CrewFileFolder` (#485, YAML `files:`); the chat tools' registration
+  (`AddOrkeonChatTools`, #446).
 
 Gone at a2bb6c3: `WithStepCallback` (agent, crew), `WithTaskCallback`, `CrewTaskBuilder.WithCallback` and
 `RequiresTool`, `WithCircuitBreaker` (`IStepCallback`/`ITaskCallback` were never invoked; Graph reads

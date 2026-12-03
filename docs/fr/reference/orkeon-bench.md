@@ -32,9 +32,9 @@ construction ; `status`, `profile`, `check` et `attempt` fonctionnent donc dès 
 
 ```console
 $ orkeon-bench doctor
-orkeon-bench 0.1.0 — references established on Orkeon 1.4.0
-PASS  orkeon CLI on PATH              orkeon 1.4.0
-PASS  orkeon tool catalogue           112 tools
+orkeon-bench 0.1.0 — references established on Orkeon 1.5.0
+PASS  orkeon CLI on PATH              orkeon 1.5.0
+PASS  orkeon tool catalogue           124 tools
 PASS  esbuild on PATH                 0.25.12
 PASS  PyYAML importable by python3    python3 ok
 WARN  Ollama reachable                http://127.0.0.1:11434/api/tags: ECONNREFUSED (OLLAMA_MODE=off?)
@@ -44,7 +44,7 @@ PASS  orkeon.d.ts typings             /usr/local/share/orkeon/typings/orkeon.d.t
 PASS  workshop layout                 /workspace
 PASS  stray settings files            none in the teams, nor above /workspace/teams
 PASS  sandboxes left by a killed run  none
-PASS  Orkeon Code                     orkeon-code 1.0.0 …
+PASS  Orkeon Code                     orkeon-code 1.1.0 …
 PASS  Orkeon Studio (terminal)        <the first line of orkeon-studio-config --version>
 PASS  Orkeon MCP server               40 tools served to Claude Code
 Result: OK
@@ -395,13 +395,14 @@ Relancez-la après un changement de version d'Orkeon : le § 5 de `references/or
 généré ainsi, régénéré pour Orkeon `main` au commit ce9ec1f, conservé à c39c5fa, qui ne change aucun fichier source, à ad6dc63, qui change le schéma de cinq outils du bus d'événements mais aucun nom, description ni argument, à 5668c54, qui ne change aucun outil, à f59446b, qui n'en change aucun non plus, à 13461ea, qui ajoute les onze outils `drive_*`, à 63be532, qui n'en change aucun, à e258730, qui n'en change aucun non plus (seulement l'accès que les outils web et RAG déclarent à la barrière de permissions des scripts), et à acd59d6, qui n'en change aucun (un nouveau verbe, `orkeon quickstart`, rien sous `src/tools/`) — leurs lignes sont écrites d'après les sources jusqu'à la régénération du relevé (la construction de l'image le compare à `orkeon run --list-tools`). Un outil dont le schéma parvient vide au
 modèle affiche `none in the schema`.
 
-Orkeon ne présente les outils `email_*` et `drive_*` à un agent qu'avec un compte prêt : l'exécution
-jetable déclare donc sa propre boîte aux lettres et son propre compte OneDrive de sonde — des points
-d'accès locaux injoignables, un fichier de jeton factice dans le dossier temporaire de l'exécution,
-supprimé avec lui — et retire les variables `Orkeon__Tools__Email__*` et `Orkeon__Tools__Drive__*` de
-l'appelant : aucun compte n'est contacté. Les variables de décision sont retirées aussi, si bien que
-`system_one_decide`, enregistré seulement à côté d'un fournisseur de décision actif, n'est pas listé —
-112 outils à Orkeon 1.2.0, 1.3.0 et 1.4.0.
+Orkeon ne présente les outils `email_*`, `drive_*` et, depuis la 1.5.0, `chat_*` à un agent qu'avec un
+compte prêt : l'exécution jetable déclare donc sa propre boîte aux lettres, son propre compte OneDrive et
+son propre compte Microsoft Teams de sonde — des points d'accès locaux injoignables, des fichiers de jeton
+factices dans le dossier temporaire de l'exécution, supprimés avec lui — et retire les variables
+`Orkeon__Tools__Email__*`, `Orkeon__Tools__Drive__*` et `Orkeon__Tools__Chat__*` de l'appelant : aucun
+compte n'est contacté. Les variables de décision sont retirées aussi, si bien que `system_one_decide`,
+enregistré seulement à côté d'un fournisseur de décision actif, n'est pas listé — 124 outils à Orkeon
+1.5.0, 112 à 1.2.0, 1.3.0 et 1.4.0.
 
 ## `attempt` — ouvrir, clore, et l'accord pour une exécution payante
 

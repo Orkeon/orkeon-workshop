@@ -416,7 +416,7 @@ describe('designFindings', () => {
       const mounts = ['| `/Mail box` | ro | x | `./a` |', '| /crew | ro | x | ./b |', '| /plugins | rw | x | ./c |', '| /output | write | x | |', '| /output | rw | x | ./d |', '| | ro | x | ./e |'];
       expect(found({ mounts, ...NO_DELIVERABLE }, { needMounts: null })).toEqual([
         ['error mounts', 'Mounts', '`/Mail box`: not a virtual root (one lowercase segment such as `/mailbox`)'],
-        ['error mounts', 'Mounts', '`/crew`: reserved for the runner (/crew, /script, /llm-logs, /llm-mock, /llm-cassette, /sandbox, /state, /runs, /credentials)'],
+        ['error mounts', 'Mounts', '`/crew`: reserved for the runner (/crew, /script, /llm-logs, /llm-mock, /llm-cassette, /sandbox, /state, /runs, /credentials, /credential-files)'],
         ['error mounts', 'Mounts', '`/plugins`: /plugins is where orkeon-harness-run loads plugins from when no --plugins names a folder: declare it "access": "ro", or its agents could drop code that the next run executes'],
         ['error mounts', 'Mounts', '`/output`: access `write` — none of `ro`, `rw` and `rwnd`; empty `Folder of the team`'],
         ['error mounts', 'Mounts', '`/output`: declared twice'],

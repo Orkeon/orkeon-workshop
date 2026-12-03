@@ -97,8 +97,8 @@ memory: `references/orkeon/resume-and-memory.md`; its models and settings: `refe
   Orkeon's Guardian also fails a task whose description or input holds an injected instruction), and the team uses
   `email_draft`, never `email_send`, unless the need authorises it (`email_send` only reaches the
   addresses of `Send:AllowedRecipients`).
-- No `shell_command` for an agent that reads untrusted input, and never in a team with a mail or drive account:
-  unconfined in a container, the workshop's included, it reads the machine's settings, the mail and drive
+- No `shell_command` for an agent that reads untrusted input, and never in a team with a mail, drive or chat account:
+  unconfined in a container, the workshop's included, it reads the machine's settings, the mail, drive and chat
   tokens, Claude Code's credentials and, through `/proc`, the model's key (V-16,
   `references/reliability/security.md` § 7).
 - `circuitBreaker` and `graphConfig` are removed from Orkeon and refused at load: a `graph` crew is

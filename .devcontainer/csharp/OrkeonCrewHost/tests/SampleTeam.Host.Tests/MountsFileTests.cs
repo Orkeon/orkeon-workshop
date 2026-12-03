@@ -137,6 +137,7 @@ public sealed class MountsFileTests : IDisposable
     [InlineData("""{ "mounts": [ { "root": "/sandbox", "access": "rw", "role": "state", "default": "./in" } ] }""", "reserved for the runner")]
     [InlineData("""{ "mounts": [ { "root": "/state", "access": "rwnd", "role": "state", "default": "./state" } ] }""", "/state is reserved for the runner")]
     [InlineData("""{ "mounts": [ { "root": "/runs", "access": "rw", "role": "state", "default": "./runs" } ] }""", "/runs is reserved for the runner")]
+    [InlineData("""{ "mounts": [ { "root": "/credential-files", "access": "ro", "role": "inputs", "default": "./in" } ] }""", "/credential-files is reserved for the runner")]
     [InlineData("""{ "mounts": [ { "root": "/in", "access": "write", "role": "inputs", "default": "./in" } ] }""", "expected one of ro, rw, rwnd")]
     [InlineData("""{ "mounts": [ { "root": "/in", "access": "ro", "default": "./in" } ] }""", "role: a non-empty string is required")]
     [InlineData("""{ "mounts": [ { "root": "/in", "access": "ro", "role": "My Inputs", "default": "./in" } ] }""", "kebab-case role")]

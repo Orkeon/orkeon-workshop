@@ -16,8 +16,8 @@
 #   (csv, pdf, docx, xlsx, json, xml, eml), http_api and the scrapers, the RAG search. With a key in
 #   the environment: web_search (TAVILY_API_KEY), brave_search (BRAVE_API_KEY). Never by default: what writes a file of the folder — the file, edit and shell
 #   tools, which Claude Code has and the hooks of the harness see, and docx_writer, xlsx_writer and
-#   rag_ingest, which those hooks would not see —, the e-mail and drive tools, the databases, the
-#   event hub. Nor local_embed_text, whose answer is vectors, of no use to a model.
+#   rag_ingest, which those hooks would not see —, the e-mail, drive and chat tools (chat since Orkeon 1.5.0), the
+#   browser (`browser`, `firefox`), the databases, the event hub. Nor local_embed_text, whose answer is vectors, of no use to a model.
 #   The code index alone writes, under <folder>/.orkeon/: its own cache.
 #
 # Two variables change the list (neither starts with ORKEON_: Orkeon loads every such variable into
@@ -30,7 +30,7 @@
 # the tool run_crew_<name>). `orkeon-mcp --print-tools` prints the list it would serve and exits.
 #
 # An argument that is an array or an object reaches the tool as such from Orkeon's main at 4709278 on
-# (Orkeon#402, V-63; in the releases 1.3.0, V-66, and 1.4.0 the image installs); Orkeon 1.2.0 handed it over as its JSON text, which a tool refused
+# (Orkeon#402, V-63; in the releases 1.3.0, V-66, 1.4.0 and 1.5.0 the image installs); Orkeon 1.2.0 handed it over as its JSON text, which a tool refused
 # (V-60, V-62). rag_search finds what `orkeon rag ingest` put in a collection.
 set -euo pipefail
 
@@ -63,7 +63,9 @@ if [ "${WORKSHOP_MCP_TOOLS:-}" != all ]; then
   have="$(cd "$root" && orkeon run --list-tools 2>/dev/null)" || { echo "orkeon-mcp: orkeon run --list-tools failed" >&2; exit 1; }
   list=""
   for tool in $(printf '%s' "$wanted" | tr ',' ' '); do
-    case "$tool" in human_input) continue ;; esac
+    # Never served: human_input, and since Orkeon 1.5.0 chat_attach, which only an orkeon-host conversation answers:
+    # `--tools chat_attach` refuses the start (V-70).
+    case "$tool" in human_input|chat_attach) continue ;; esac
     if printf '%s\n' "$have" | grep -qxF "$tool"; then
       case ",$list," in *",$tool,"*) ;; *) list="${list:+$list,}$tool" ;; esac
     else
@@ -75,7 +77,7 @@ if [ "${WORKSHOP_MCP_TOOLS:-}" != all ]; then
 fi
 
 if [ "$print_only" = 1 ]; then
-  if [ "${#tools_arg[@]}" -gt 0 ]; then printf '%s\n' "${tools_arg[1]}" | tr ',' '\n'; else (cd "$root" && orkeon run --list-tools 2>/dev/null | grep -vx human_input); fi
+  if [ "${#tools_arg[@]}" -gt 0 ]; then printf '%s\n' "${tools_arg[1]}" | tr ',' '\n'; else (cd "$root" && orkeon run --list-tools 2>/dev/null | grep -vxE 'human_input|chat_attach'); fi
   exit 0
 fi
 

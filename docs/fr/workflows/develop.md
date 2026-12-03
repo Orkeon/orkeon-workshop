@@ -111,7 +111,7 @@ Windows, mettez-les sur un volume
 ([Les worktrees sur un volume](../guides/docker-modes.md#avancé--les-worktrees-sur-un-volume)).
 
 **Le CLI du produit.** Dans une copie de travail d'Orkeon, l'`orkeon` du PATH est l'Orkeon que l'image
-embarque (la version publiée 1.4.0 aujourd'hui), pas ce code. Une commande qui l'exécute est refusée, et le refus cite la commande de la
+embarque (la version publiée 1.5.0 aujourd'hui), pas ce code. Une commande qui l'exécute est refusée, et le refus cite la commande de la
 copie de travail, lue dans `repo.yaml`.
 
 **Les packs autour du code** : `/contrib-*` ([Contribuer](./contribute.md)), `/quality-report` et

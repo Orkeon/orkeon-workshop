@@ -26,7 +26,8 @@ and its card are in `orkeon/studio-layout.md`; the mount workflow (declare, scaf
 | `/crew` (YAML) · `/script` (TypeScript) | the definition folder `crew/`, with the fixed data shipped with it (`/crew/style-guide.md`, `/crew/schemas/…`) | read | the runner, always |
 
 Reserved by the runner (`RunnerVirtualRoots`): `/crew`, `/script`, `/llm-logs`, `/sandbox`, `/credentials` and, at
-1.2.0, `/llm-mock`, `/llm-cassette`, **`/state`** and **`/runs`**. `/state` is where the runner keeps its task
+1.2.0, `/llm-mock`, `/llm-cassette`, **`/state`** and **`/runs`**, and since 1.5.0 `/credential-files` (the credential
+files of the chat accounts that sign in as an application). `/state` is where the runner keeps its task
 checkpoints (`./.orkeon/state`, `Orkeon:Checkpointing`) and `/runs` its run history (`./.orkeon/runs`,
 `Orkeon:RunHistory`), both internal mounts no agent tool reaches: a team's own registry therefore lives under
 another name — `/registry` in this workshop — never `/state`.
@@ -34,7 +35,8 @@ Each command refuses as a user mount the roots it mounts itself — `orkeon run 
 on the 1.2.0 CLI answers "'/state' is a virtual root reserved by the runner: this command mounts it for itself
 (reserved here: /crew, /llm-logs, /llm-mock, /llm-cassette, /sandbox, /state, /runs, /credentials). Give this
 mount another virtual name." (a `.ork.ts` run lists `/script` in place of `/crew`) — and every command refuses `/credentials` (`orkeon-repl` too since 13461ea), the internal mount that holds the
-tokens of OAuth e-mail and, since 13461ea, drive accounts out of reach of the agents' tools. The harness refuses all five (`FROZEN-LITERALS.md`). An
+tokens of OAuth e-mail and, since 13461ea, drive accounts out of reach of the agents' tools; the 1.5.0 CLI adds `/credential-files` to the list (`… /runs,
+/credentials, /credential-files)`, V-70). The harness refuses them all (`FROZEN-LITERALS.md`). An
 agent can list what it sees with `list_mounts`.
 
 **Access modes** (`FileAccessRights`): `ro` = read; `rw` = read, write, create, delete; `rwnd` = read, write
