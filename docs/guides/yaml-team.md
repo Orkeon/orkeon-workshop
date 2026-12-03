@@ -81,7 +81,7 @@ card or launchers that disagree with `mounts.json`, a deliverable outside the wr
 ids (`agent:`, `dependencies:`) that name nothing, values out of range, a mount point bound
 to a folder the team's agents must never reach, a team settings file holding a secret or a machine-wide
 setting, a settings file above the crews, and `shell_command` (warned; refused in a team with a mail
-or drive account); in the image it also runs `orkeon-studio-check`, Studio's own reading of the team. `--validate`
+drive or chat account); in the image it also runs `orkeon-studio-check`, Studio's own reading of the team. `--validate`
 loads the team in Orkeon and resolves every tool, without calling a model; it refuses a YAML key Orkeon
 does not read, naming its file and line (`check_crew.py` names it too).
 Neither check verifies external keys: a tool that needs a missing key fails at run time, hence the

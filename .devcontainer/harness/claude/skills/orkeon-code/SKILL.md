@@ -31,9 +31,11 @@ orkeon-code-run --list             # the crews, each with the inputs it reads
 
 ## 2. Two ways in
 
-**The REPL, for the user.** `/dev-spec` settles its decisions one question at a time, `/dev-batches`
-runs a whole plan and asks at each gate: both need someone at the keyboard, and a launch from here
-has none — a question gets no answer and the crew reads it as "nobody answered". For those, tell the
+**The REPL, for the user.** `/dev-spec` and `/dev-change` settle their decisions in forms of up to four
+tabbed questions (Orkeon Code 1.1.0, on Orkeon 1.5.0), `/dev-batches` runs a whole plan and asks at each
+gate: both need someone at the keyboard, and a launch from here has none — a form gets no answer, the
+round stops at once and the step ends on `BLOCKED — nobody answered the questions`, every question left
+open in its file. For those, tell the
 user to open it in a terminal of the container, at the top of the project (`workshop code` is
 `orkeon-code` with the keys of `workshop setup keys`, which a terminal does not have by itself):
 

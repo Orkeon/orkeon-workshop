@@ -2,7 +2,7 @@
 
 > Reference document of the Orkeon harness (the workshop's `references/orkeon/`), read by the
 > `orkeon-crew --format yaml` skill. Established on Orkeon 1.2.0 (a9f3878, 2026-11-16);
-> what 1.4.0 (0389fd2, the version the image installs, D110) changes is stated with its source (V-68); first written on `1.0.0-rc.4`.
+> what 1.4.0 (0389fd2) and 1.5.0 (5efd1e6, the version the image installs, D110) change is stated with its source (V-68, V-70); first written on `1.0.0-rc.4`.
 > Sources: at that tag — `src/core/Orkeon.Infrastructure/Configuration/Yaml/` (`YamlConfigModels.cs`,
 > `YamlCrewMapper.cs`, `CrewDefinitionValidator.cs`, `CrewYamlKeyCheck.cs`, `WhenClauseParser.cs`; `RetiredCrewYamlKeys.cs` before
 > acd59d6), `src/core/Orkeon.Domain/Task/DecisionTaskRules.cs`, `Task/ValueObjects/TaskDecision.cs`, `Configuration/YamlCrewDefinitionLoader.cs`, `Configuration/YamlAnchorPreprocessor.cs`,
@@ -50,8 +50,25 @@ verbose: false                      # true: every agent's turns (tool calls, res
 # announce_mounts: false            # default true: every agent with a file-system tool lists its virtual paths in its system prompt; an agent's own key wins
 # budget: { tokens: 400000, wallTimeSeconds: 1800, toolCalls: 80, delegationDepth: 2, spawnedAgents: 3 }   # process: autonomous only (since e44df3f)
 # decision: { mode: optional }      # 1.4.0: none | optional | required (any case); unset: "unspecified" (§ Decision tasks)
+# files:                            # 1.5.0 (#485): the folders the crew opens to the people who talk to it through orkeon-host; off when absent
+#   - { path: /output, download: true, upload: false }   # path: a virtual folder within the crew's mounts; download, upload: a YAML boolean (off by default)
 ```
 
+`files:` (1.5.0, #485; `CrewFileFolder.RefusalOf`, `CrewFilesBlock.Faults`) fails the load, checked on the 1.5.0 CLI (V-70),
+for: an entry with neither `download` nor `upload` true (`Crew files: '/output' opens nothing: write 'download: true',
+'upload: true', or both.`); a path that is missing (a lone `-` included: `files[0]: '' is refused: the path is missing.`),
+that does not start with `/` (`a virtual path starts with '/'`), that is `/` itself (`'/' is no folder: name one under a
+mount`), that holds `\` or `:`, a control character, or a segment that is empty, `.` or `..`, or starts or ends with a
+space (`/output//x`, `/output/../x`, `/output/x `: `a segment is empty, is '.' or '..', or starts or ends where a file
+system trims it`); the same folder twice, whatever its case or a trailing `/` (`Crew files: '/Output' is listed twice.`);
+another key; a value of `download` or `upload` that is no YAML boolean (`maybe`, `1`: `The value "1" is not a valid YAML
+Boolean`). A trailing `/` is accepted (and dropped), so are `yes`/`no`/`on`/`off` and a quoted `"true"`. `--validate`
+does **not** check the folder against the mounts: `{ path: /nowhere, download: true }`, `upload: true` on a read-only
+mount, `/inbox` all pass it; `orkeon-host` judges them when it serves the crew (`CrewFileFolders.Refusal`: a folder under
+no mount, or whose mount does not grant the right, `/inbox` and `/outbox` — the conversation's own —, `/crews`, or one
+that reaches a crew's definition), and then opens none of the crew's folders. `check_crew.py` refuses what `--validate`
+refuses and warns on what the host refuses that the team's mount points show. A script crew declares the block beside
+it, in `<name>.files.yaml` (`typescript-dsl.md`).
 No `agents:`/`tasks:` key here (they live in the folders), no `mounts:` block (see `studio-layout.md`),
 no `crew:` wrapper, no `circuitBreaker:` and no `graphConfig:` (both retired: the load fails and names the `graph` block).
 
@@ -131,7 +148,8 @@ maxIter: 10                         # default 20; 0 or less: load fails
 #   thinking: { enabled: true, effort: medium }    # low | medium | high | xhigh | max, any case since 1.4.0; or auto, or { auto: true, min, max }; enabled: true | false | auto (below)
 #   responseFormat: json_object                     # text | json_object | json_schema
 #   responseSchema: { name: note, strict: true, schema: '{"type":"object"}' }
-#   cache: { system: true, tools: false, ttl: 1h }  # Anthropic prompt caching; ttl 5m | 1h, else load fails (since f80665f); ttl with neither system nor tools fails (since 0ea39d9); {} = explicit off, which beats the host's Llm:Cache
+#   cache: { system: true, tools: false, ttl: 1h }  # Anthropic prompt caching; ttl 5m | 1h, else load fails (since f80665f); ttl with neither system nor tools (nor, since 1.5.0, conversation) fails (since 0ea39d9); {} = explicit off, which beats the host's Llm:Cache
+#                                   # conversation: true|false (1.5.0, #490): the conversation of a tool loop; left out, it follows system/tools once the conversation holds an assistant turn — a crew caching system: true now caches it too; false keeps the former calls
 #   profile: claude                 # a host LLM profile (Llm:Profiles:<name>); unknown: load fails; auto (1.4.0): System One picks on Orkeon:Decision:Route:Ladder (below)
 #   model: some-model               # unset: the profile's own model
 # guardrails:                       # rendered in the system prompt, before the task's
@@ -272,7 +290,7 @@ decision task (`Task 'tri' is a decision task and cannot declare retry:, a decis
 
 **A `tool_call` deliverable is checked at load** (1.2.0, #392): when no agent able to run the task holds a built-in tool
 that writes the path (`file_write` for a text file, never a binary one; `docx_writer`, `xlsx_writer`,
-`image_generation`, `firefox` for their formats), the load logs a warning and `--validate` prints it as one `WARNING:`
+`image_generation`, `browser` — and `firefox`, its deprecated name, since 1.5.0 — for their formats), the load logs a warning and `--validate` prints it as one `WARNING:`
 line on stderr, exit code unchanged (`WARNING: Task 'one' declares the deliverable '/output/x.docx' (source tool_call),
 but its agent 'a' has no tool that writes it (docx_writer): the file may not be written. Give the agent docx_writer, or
 deliver a text format (.md, .html, .csv) instead.`). A toolbelt holding a tool Orkeon does not ship (MCP, script, plugin)

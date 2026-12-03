@@ -90,10 +90,11 @@ internal sealed partial class MountsFile
     /// <summary>
     /// Roots the runner mounts itself; a team cannot declare them: the list of <c>orkeon-bench</c>, which is
     /// what <c>orkeon run</c> refuses for a YAML crew at Orkeon 1.2.0 (<c>/state</c> is its checkpoint
-    /// store, <c>/runs</c> its run history) plus <c>/script</c>, reserved on the scripting path.
+    /// store, <c>/runs</c> its run history), and <c>/credential-files</c> since 1.5.0 (the credential files of
+    /// the chat accounts), plus <c>/script</c>, reserved on the scripting path.
     /// </summary>
     private static readonly string[] ReservedRoots =
-        ["/crew", "/script", "/llm-logs", "/llm-mock", "/llm-cassette", "/sandbox", "/state", "/runs", "/credentials"];
+        ["/crew", "/script", "/llm-logs", "/llm-mock", "/llm-cassette", "/sandbox", "/state", "/runs", "/credentials", "/credential-files"];
 
     /// <summary>
     /// Folder names refused at the root of a team folder, compared ignoring case: <c>crew/</c> is the

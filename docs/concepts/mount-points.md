@@ -46,9 +46,10 @@ When a generator skill creates a team, it decides the mount points in this order
    `library/mount-schemes/`, otherwise the generic one — `/workspace` to read and `/output` to write
    — and says that it is a proposal.
 
-Nine roots are the runner's, which mounts them itself, and are refused: `/crew`, `/script`, `/llm-logs`,
-`/llm-mock`, `/llm-cassette`, `/sandbox`, `/state` (its checkpoint store), `/runs` (its run history) and
-`/credentials`. Since Orkeon 1.2.0 `orkeon run` refuses a mount named after one of them, so a team's own
+Ten roots are the runner's, which mounts them itself, and are refused: `/crew`, `/script`, `/llm-logs`,
+`/llm-mock`, `/llm-cassette`, `/sandbox`, `/state` (its checkpoint store), `/runs` (its run history),
+`/credentials` and, since Orkeon 1.5.0, `/credential-files` (the credential files of the chat accounts).
+Since Orkeon 1.2.0 `orkeon run` refuses a mount named after one of them, so a team's own
 state takes another name — `/registry` in the example above. A `/plugins` mount point must be read-only (`"access": "ro"`): `orkeon-harness-run`
 loads the plugins it finds there.
 

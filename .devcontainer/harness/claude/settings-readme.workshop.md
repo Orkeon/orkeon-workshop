@@ -62,9 +62,10 @@ the same `Llm` and `RateLimiting` sections, then add what the team needs.
 A team without a file here runs on the machine's settings. `check_crew.py` and `check_team.py` check the
 file. They refuse a secret value; `Orkeon:Tools:Shell:*`; `Orkeon:FileSystem:Mounts`,
 `Orkeon:FileSystem:InternalMounts` and `PathSecurity:AdditionalAllowedDirectories` (a team's mount points
-belong in its `mounts.json`); `Orkeon:Tools:Email:CredentialsDirectory` (the mail tokens stay in the
-machine's folder); `Security:Url:BlockPrivateIPs` or `Security:Url:ResolveDNS` at `false`; a local base
-URL without a concurrency limit. They warn about `Send:AllowedRecipients` at `"*"`, and refuse
-`shell_command` in a team whose file (or, without one, the machine's) declares a mail or drive account. They also
+belong in its `mounts.json`); `Orkeon:Tools:Email:CredentialsDirectory`, `…:Drive:CredentialsDirectory` and
+`…:Chat:CredentialsDirectory` (the tokens stay in the machine's folder); `Security:Url:BlockPrivateIPs` or `Security:Url:ResolveDNS` at `false`; a local base
+URL without a concurrency limit. They warn about `Send:AllowedRecipients`, `Share:AllowedRecipients` and a chat account's
+`AllowedPlaces` at `"*"`, and refuse
+`shell_command` in a team whose file (or, without one, the machine's) declares a mail, drive or chat account. They also
 refuse an `appsettings*.json` inside a team folder. Orkeon Studio never writes this file on its own (D33): its Settings screen edits Studio's own settings
 file, unless an Expert opens this one there — the E-mail tab names the file it writes.

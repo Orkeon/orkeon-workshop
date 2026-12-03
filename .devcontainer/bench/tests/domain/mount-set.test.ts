@@ -51,7 +51,7 @@ describe('parseMountSet', () => {
     expect(() => parseMountSet({ mounts: [{ root: '/workspace', access: 'ro', role: 'inputs', default: path }] })).toThrow(/mounts\.0\.default: not expanded/);
   });
 
-  it.each(['/crew', '/script', '/llm-logs', '/llm-mock', '/llm-cassette', '/sandbox', '/state', '/runs', '/credentials'])('rejects the reserved root %s with the reason', (root) => {
+  it.each(['/crew', '/script', '/llm-logs', '/llm-mock', '/llm-cassette', '/sandbox', '/state', '/runs', '/credentials', '/credential-files'])('rejects the reserved root %s with the reason', (root) => {
     expect(() => parseMountSet({ mounts: [{ root, access: 'rw', role: 'state', default: './s' }] })).toThrow(/reserved/);
   });
 

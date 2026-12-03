@@ -2854,6 +2854,79 @@ installed). `verify-templates.sh --offline --smoke`: all checks OK, one plugin c
 anchor; the site built with 0 warnings and 0 errors. `checks.yml` replayed in a `node:24-bookworm` container (2026-11-24; its
 Linux steps but PowerShell): 1 805 tests, 1 402 evals passed and none failed (27 skipped). Not checked: the image (D74).
 
+## V-70 — the releases Orkeon 1.5.0, Orkeon Code 1.1.0 and Orkeon Studio 1.5.0 (published CLI, 1.5.0; 2026-12-02)
+
+Orkeon released 1.5.0 on 2026-12-01 (tag `v1.5.0`, commit 5efd1e6, published 19:32 UTC; 21 commits and 873 files after
+1.4.0, a minor release with ten entries marked **[breaking]** in its `CHANGELOG.md`). Orkeon Code released 1.1.0 the same
+day (tag `v1.1.0`, commit 355f410, not a pre-release), written for 5efd1e6 (`.orkeon-version`), its `.orkeon-runtime`
+still blank. Orkeon Studio tagged 1.5.0 (commit 2dfcbec), which builds against Orkeon 1.5.0 (its `Directory.Packages.props`).
+The three pins move together: `ORKEON_VERSION` 1.5.0 and `ORKEON_COMMIT` 5efd1e6, `ORKEON_CODE_VERSION` 1.1.0,
+`ORKEON_STUDIO_VERSION` 1.5.0; the bench's reference 1.5.0 (`REFERENCE_ORKEON_IS_RELEASE` true), the templates'
+`OrkeonVersion` 1.5.0. The published CLI installed by `dotnet tool install Orkeon.Scripting.Cli --version 1.5.0`
+(`orkeon 1.5.0`), beside the published 1.4.0 for comparison.
+
+**The CLI.** `orkeon --help` lists seventeen commands, `chat` new (`accounts`, `login`, `logout`, `check`, #446);
+`orkeon run --help`, `orkeon mcp serve --help` and `orkeon doctor` differ from 1.4.0 by their version line alone.
+
+**The catalogue.** `orkeon run --list-tools` gives 124 names (112 at 1.4.0): `browser` (#440) and the eleven `chat_*`
+tools (#446, #485) are new, `firefox` stays; 125 with a decision provider and its key (113 at 1.4.0). `orkeon-bench tools
+dump` failed on 1.5.0 as it stood (`chat_send needs the Send right with a non-empty Send:AllowedPlaces on a ready chat
+account, and no account has it. …`, exit 2: `ChatRightsCheck`, as the drive and mail checks): its run now declares a
+probe Microsoft Teams account of its own — `Provider: Teams`, every right and every administrator grant, `*` to read and
+to post in, a placeholder token under `<credentials>/chat/probe-<digest>.json`, the digest that of
+`ChatCredentialProvider.TokenKey` (the provider, the client id, `graph.microsoft.com`, the `organizations` token endpoint,
+the scopes of `ChatScopes.Table`, `offline_access`) — and drops the caller's `Orkeon__Tools__Chat__*`. The dump then
+passes; against the dump of 1.4.0: twelve new entries, `firefox`'s description now opening "Deprecated name of the
+browser tool: use browser.", `human_input` gaining `questions` and the `form` input type, `package_summary`
+`include_external` and `include_declared`, `shell_command` a new description (the cut output kept in `output_path`, the
+`git` reads it runs); nothing else differs. Over MCP, `tools/list` of `orkeon mcp serve` gives 122 tools (111 at 1.4.0):
+`human_input` and `chat_attach` are not served, and `--tools chat_attach` refuses the start (`--tools names what this
+host does not have: chat_attach.`, exit 1): `orkeon-mcp` leaves both out of its list, so `WORKSHOP_MCP_TOOLS=all`
+prints 122; its default list stays 40 tools.
+
+**The crew keys.** On `--validate`, 1.4.0 refuses `files:` and `llm.cache.conversation` (`'files' is not a key Orkeon
+reads`, `'llm.cache.conversation' is not a key Orkeon reads. It reads: system, tools, ttl.`); 1.5.0 accepts both, a
+`cache: { conversation: true, ttl: 1h }` included, and `browser` and `firefox` in an agent's `tools:` (no warning).
+In `files:`, `download: maybe` is refused (`is not a valid YAML Boolean`), and so is another key (`'files[0].bogus' is not
+a key Orkeon reads. It reads: path, download, upload.`). `check_crew.py` and `check_team.py` follow (eval case
+`orkeon-1-5`): `files:` and its keys, `conversation` as a cache switch a `ttl` accepts, a warning on `firefox` and on
+`chat_attach`, `.readOnly()` refused in a declarative script (#500, per the sources: "a crew with a `readOnly()` agent is
+refused at load there"), and a chat account in the team's or the machine's settings makes `shell_command` an error as
+a mail or drive account does (its tokens are plain JSON, `FileSystemChatTokenStore`).
+
+**A review of the checks** (same day, the 1.5.0 CLI; the 1.4.0 one for comparison). `--mount <d>:/credential-files:ro`
+is refused (`ERROR: '/credential-files' is a virtual root reserved by the runner: this command mounts it for itself
+(reserved here: /crew, /llm-logs, /llm-mock, /llm-cassette, /sandbox, /state, /runs, /credentials, /credential-files).
+…`); 1.4.0 accepts it; `/inbox` and `/outbox` pass (`orkeon-host` alone reserves them). The bench, both `MountsFile.cs`
+and the check scripts refuse `/credential-files` now. `files:` on `--validate`, each refused with the message of
+`CrewFileFolder.RefusalOf` or `CrewFilesBlock.Faults`: an entry without `download` or `upload` true (`opens nothing`), a
+path missing (a lone `-` too), not starting with `/`, `/` itself, with `\` or `:`, with an empty, `.`, `..` or
+space-ended segment, the same folder twice (`/output` and `/Output`, `/output` and `/output/`), `download: 1`; accepted: a
+trailing `/`, `download: yes`, `download: "true"` — the checker refused the quoted boolean, it now reads it as Orkeon does.
+`{ path: /nowhere, download: true }`, `upload: true` on a `ro` mount and `/inbox` pass `--validate` (the host judges them:
+`CrewFileFolders.Refusal`, read in the sources), and the checkers warn on them from the team's mount points. A script's
+`crew/crew.files.yaml` (`CrewFilesBlock.NeighbourOf`) is checked by `orkeon run crew/crew.ork.ts --validate` (`name: x`
+beside `files:` gives `'name' is not a key Orkeon reads. It reads: files.`; an entry that opens nothing is refused; a
+valid one passes, esbuild on the path): `check_team.py` accepts the file and checks it the same way. `.cache({ system:
+true })` in a script answers `It takes: systemPrompt, tools, conversation, ttl.` Read in the sources:
+`Orkeon:Tools:Chat:CredentialsDirectory` (`ChatToolsOptions`), refused in a team settings file like its mail and drive
+twins, and `*` in a chat account's `Send:` or `Read:AllowedPlaces` (`PlaceForm.Any`), warned about. `.readOnly(` inside a
+string of a script is no longer refused. Eval cases `orkeon-1-5`.
+
+**Per the sources and the CHANGELOG** (not run): the `shell_command` reads kept inside the mounts and every `git`
+call an execution when unconfined (#494, #497), `human_input` forms and their answers (#514, #517, #519), a `.ork.ts`
+run by `orkeon run` reaching `tools.humanInput` (#521), the conversation cache's behaviour on Anthropic (#490), the
+C# changes of `csharp-crews.md` § 5 "Since 1.5.0", Studio 1.5.0's settings tabs, Orkeon Code 1.1.0's question forms.
+
+**Results** (after the review of the checks). Bench lint, 1 812 tests (67 files). A feed built from the tag (`build-orkeon-packages.sh 1.5.0 --verify`,
+then `build-orkeon-studio.sh 1.5.0 … --no-apps`: Studio 1.5.0 builds against Orkeon 1.5.0); `verify-templates.sh --smoke`
+then `--offline --smoke` on it: all checks OK, one plugin check skipped. Strict evals on the CLI 1.5.0, with
+`orkeon-studio-check` published from the template against that feed: 1 401 passed, 5 failed — the three zsh cases (zsh
+not installed), and two cases that fail the same way on a worktree of `origin/main` (86904c8) on this machine: the
+`user` profile against the deployment before lot 11 (`sync-profiles`), and the worktree space and background removal
+(`worktree-hooks`). No broken relative link or anchor (the 18 a naive slug check reports are the same on `origin/main`);
+the site built with 0 warnings and 0 errors. Not checked: the image (D74), `checks.yml` replayed in a container.
+
 ## How to re-run
 
 The stub and the one-task team used for V-01, V-02, V-04, V-05, V-06 and V-13 (`--validate -v 1` on

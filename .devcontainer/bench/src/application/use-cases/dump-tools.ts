@@ -41,7 +41,7 @@ export class DumpTools {
         await this.files.makeDirectory(path.slice(0, path.lastIndexOf('/')));
         await this.files.writeText(path, file.content);
       }
-      // A crew naming a mail or drive tool needs a ready account granting its right (Orkeon 1.2.0).
+      // A crew naming a mail, drive or chat tool needs a ready account granting its right (Orkeon 1.2.0; chat 1.5.0).
       const credentials = joinPath(folder, PROBE_CREDENTIALS_FOLDER);
       const accounts = probeAccounts(credentials);
       for (const file of accounts.files) {
@@ -57,7 +57,7 @@ export class DumpTools {
           cwd: folder,
           timeoutMs: RUN_TIMEOUT_MS,
           // The model settings of the run come from the recorder alone: none of the caller's `Llm` variables, whatever their case.
-          // The mail and drive accounts are the probe's alone, never the caller's.
+          // The mail, drive and chat accounts are the probe's alone, never the caller's.
           env: stubRunVariables({ ...callerVariables, ...accounts.variables }, { ORKEON_Llm__BaseUrl: recording.baseUrl, ORKEON_Llm__Model: STUB_MODEL, ORKEON_Llm__ApiKey: STUB_API_KEY }),
         });
       } finally {

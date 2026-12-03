@@ -3,9 +3,13 @@
 > Reference document of the Orkeon harness — single copy, deployed to the workshop's `references/orkeon/`
 > and read from there by the `orkeon-crew` skill (the
 > per-skill copies and `check-skill-shared-refs.sh` are gone). Established on Orkeon 1.2.0 (a9f3878,
-> 2026-11-16) and checked on 1.3.0 (d81bfab) and 1.4.0 (0389fd2), the release the image installs, D110; first written on `1.0.0-rc.4`. Since 1.0.0-rc.7 Orkeon Studio is its
+> 2026-11-16) and checked on 1.3.0 (d81bfab), 1.4.0 (0389fd2) and 1.5.0 (5efd1e6), the release the image installs, D110; first written on `1.0.0-rc.4`. Since 1.0.0-rc.7 Orkeon Studio is its
 > own repository (Orkeon/orkeon-studio, read here at v1.2.0; v1.3.0 changes none of the files named below, its one change
-> being the forge's `examples` flag, V-67; v1.4.0, the tag the image builds (ccc11e6, on Orkeon 1.4.0), read on 2026-11-23:
+> being the forge's `examples` flag, V-67; v1.5.0, the tag the image builds (2dfcbec, on Orkeon 1.5.0), read on 2026-12-02, changes of the files named below only
+> those of the Windows application's settings (`ConfigTabViewModel.cs`, `ModelProfilesViewModel.cs`, `MainWindowViewModel.cs`:
+> the guided setup, the Test tab, the Browser and Microsoft Teams tabs), not the layout of a team; its tool catalogue
+> shows `browser` and the chat tools, `chat_attach` among them, which a team Studio launches cannot use (its CHANGELOG);
+> v1.4.0 (ccc11e6, on Orkeon 1.4.0), read on 2026-11-23:
 > of the files named below it changes `TeamCatalog.cs` (a card's « System One required/optional » badge),
 > `RunArgumentsBuilder.cs` (`--no-decision`), `HostLlmProfiles.cs` and `ModelProfile.cs` (connections of several models,
 > `auto` reserved), `LaunchTabViewModel.cs`, `MainWindowViewModel.cs`, `TeamsViewModel.cs`, `ModelProfilesViewModel.cs`,
@@ -110,7 +114,8 @@ launched by its launchers. The one step down applies to the launchers' own `orke
 
 - **Never a `*.ork.ts` or `*.ork.js` next to a YAML layout** (`agents/`, `tasks/` or the flat triplet):
   `orkeon run` rejects the folder as ambiguous (`Ambiguous crew directory …`), with no precedence, and
-  Studio finds no crew in such a `crew/`. Put simply: one format per folder.
+  Studio finds no crew in such a `crew/`. Put simply: one format per folder. The one YAML file a script's
+  folder may hold is `crew.files.yaml`, the `files:` block of `crew.ork.ts` (since 1.5.0, `typescript-dsl.md`).
 - **Never a `*.ork.ts` or `*.ork.js` at the root of the team, never a crew in `crew/crew/`** (rule 1
   above): with a crew in `crew/` the root script is set aside and never runs, without one it becomes the
   crew; a `crew/crew/` that is a YAML crew runs in place of the team's. The check scripts refuse a root
@@ -322,7 +327,8 @@ A team sees only its **mount points**: virtual roots, free in name and number, e
   the user's own in `library/mount-schemes/`, else the generic one (`.claude/templates/mounts.json`:
   `/workspace` ro, `/output` rw).
 - **Reserved to the runner**, never declared and never a deliverable path: `/crew`, `/script`,
-  `/llm-logs`, `/llm-mock`, `/llm-cassette`, `/sandbox`, `/state`, `/runs`, `/credentials`.
+  `/llm-logs`, `/llm-mock`, `/llm-cassette`, `/sandbox`, `/state`, `/runs`, `/credentials`, and since 1.5.0
+  `/credential-files`.
 - **Written** in `teams/<slug>/mounts.json`, the single source of the mount points (`{"version": 1,
   "mounts": [{"root", "access", "role", "default"}]}`). `default` is the folder of the point when the
   team runs on its own folders: inside the team (`./input` for `/workspace`, `./<name>` otherwise —
@@ -369,7 +375,8 @@ Agents never see a disk path: they address virtual paths.
 | `/llm-mock`, `/llm-cassette` | the folder of the `--llm-mock` file (read-only), of the `--llm-record` / `--llm-replay` cassette | internal | the runner, with those options |
 
 Reserved to the runner, **forbidden** as a user mount or as a deliverable path: `/crew`,
-`/script`, `/llm-logs`, `/llm-mock`, `/llm-cassette`, `/sandbox`, `/state`, `/runs`, `/credentials`. `orkeon run`
+`/script`, `/llm-logs`, `/llm-mock`, `/llm-cassette`, `/sandbox`, `/state`, `/runs`, `/credentials`, and since
+1.5.0 `/credential-files` (the 1.5.0 CLI lists it last). `orkeon run`
 refuses such a mount at start (1.2.0 CLI: `'/state' is a virtual root reserved by the runner: this command mounts it for
 itself (reserved here: /crew, /llm-logs, /llm-mock, /llm-cassette, /sandbox, /state, /runs, /credentials). Give this
 mount another virtual name.`; `/script` is reserved on the scripting path). A team that mounted `/state` for its own

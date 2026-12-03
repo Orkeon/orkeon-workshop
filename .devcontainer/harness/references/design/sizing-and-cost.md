@@ -214,13 +214,13 @@ c101cbd the 1-hour share of a write, `usage.cache_creation.ephemeral_1h_input_to
 `claude-opus-4` prefix's 15 / 75 — `ModelPricingRegistry`, `CostBudgetManager`). Anthropic caches only what the request marks: ask for it with
 `llm: { cache: { system: true, tools: true } }` (YAML) or `.cache({ systemPrompt: true, tools: true })` (TypeScript,
 since f80665f), or once for the whole host with `Llm:Cache:SystemPrompt` / `Llm:Cache:Tools`
-(`orkeon/llm-profiles.md` § 3), which every agent setting no cache of its own inherits and `cache: {}` turns off. Keep
+(`orkeon/llm-profiles.md` § 3), which every agent setting no cache of its own inherits and `cache: {}` turns off. Since Orkeon 1.5.0 (#490, **[breaking]**) a cached system prompt or tool list also caches the conversation of a tool loop once it holds an assistant turn: each later call of the loop reads the turns before it from the cache, and writes the new ones at the write rate; `cache: { conversation: false }` (YAML), `conversation: false` (TypeScript) or `Llm:Cache:Conversation` keeps the former calls (`orkeon/llm-profiles.md` § 3; per the sources). Keep
 the marked prefix byte-identical across turns — no date, run id or counter in a role, goal or backstory — or each call
 writes again. This is what Orkeon Code does on every agent (its ADR 0014). Other providers cache by their own rules
 and ignore the request — since 0ea39d9 the host's `Llm:Cache` is no longer applied to a provider whose cache is
 implicit (`LlmProviderToChatClientAdapter`; no more `cache_ttl` warning on every OpenAI call); leave `ttl` out unless a
 pause between calls outlasts five minutes (`5m` or `1h` only, else the load fails; a `ttl` with neither `system` nor
-`tools` fails it too since 0ea39d9). Price the hits at the read rate in `TEAM.md § Acceptance`, and an absent pair as not measured.
+`tools` fails it too since 0ea39d9, and with none of `system`, `tools` and `conversation` since 1.5.0). Price the hits at the read rate in `TEAM.md § Acceptance`, and an absent pair as not measured.
 
 ## 8. The `budget` block of `bench.config.json`
 

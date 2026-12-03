@@ -8,8 +8,10 @@ Every document states the Orkeon version it was established on. When a document 
 binary disagree, the binary wins: `orkeon --version`, `orkeon run --list-tools`, `./run.sh --validate`.
 
 Status: **present** = shipped in this folder (every document planned is). The Orkeon column is the
-version each document was established on: the released one (D110). The image installs Orkeon 1.4.0 (0389fd2), and
-what it changes is stated in the document of each field:
+version each document was established on: the released one (D110). The image installs Orkeon 1.5.0 (5efd1e6). What
+1.5.0 changes is stated in `orkeon/orkeon-reference.md`, `cli.md`, `yaml-schema.md`, `llm-profiles.md`, `studio-layout.md` (with
+Orkeon Studio 1.5.0), `typescript-dsl.md`, `design/tools-selection.md`, `reliability/security.md` and
+`testing/test-levels.md`: the `browser` tool and the `chat_*` tools of the catalogue, the `chat` verbs' help, `orkeon mcp serve`'s list, a crew's `files:` and `cache.conversation` were run on the published 1.5.0 CLI (V-70); the `shell_command` reads kept inside the mounts, `human_input` forms and the C# changes were read in its sources and `CHANGELOG.md`. What 1.4.0 (0389fd2) changed is stated in the document of each field:
 
 - with runs of the published 1.4.0 CLI (V-68, V-69), the rest per its tagged sources, as each statement says:
   `orkeon/orkeon-reference.md`, `cli.md`, `studio-layout.md` (with Orkeon Studio 1.4.0), `yaml-schema.md`,
@@ -20,7 +22,7 @@ what it changes is stated in the document of each field:
 - in `design/prompting.md`, `design/sizing-and-cost.md`, `design/tools-selection.md` and `reliability/error-handling.md`
   as each statement says.
 
-The other documents state nothing of 1.4.0: theirs is the version of the column (nothing they state changed between
+The other documents state nothing of 1.4.0 or 1.5.0: theirs is the version of the column (nothing they state changed between
 1.2.0 and 1.3.0: V-63, V-65, V-66).
 
 | Folder | Document | Content | Status | Orkeon |

@@ -82,7 +82,7 @@ points de montage en écriture, des identifiants (`agent:`, `dependencies:`) qui
 ne désignent rien, des valeurs hors limites, un point de montage lié à un dossier que les agents de
 l'équipe ne doivent jamais atteindre, un fichier de réglages d'équipe qui contient un secret ou un
 réglage valable pour toute la machine, un fichier de réglages au-dessus des crews, et `shell_command`
-(signalé par un avertissement ; refusé dans une équipe qui a un compte e-mail ou Drive). Dans l'image, il lance
+(signalé par un avertissement ; refusé dans une équipe qui a un compte e-mail, Drive ou Microsoft Teams). Dans l'image, il lance
 aussi `orkeon-studio-check`, la lecture que Studio fait lui-même de l'équipe. `--validate` charge
 l'équipe dans Orkeon et résout chaque outil, sans appeler de modèle ; il refuse une clé YAML qu'Orkeon ne
 lit pas, en nommant son fichier et sa ligne (`check_crew.py` la nomme aussi). Aucune des deux vérifications ne

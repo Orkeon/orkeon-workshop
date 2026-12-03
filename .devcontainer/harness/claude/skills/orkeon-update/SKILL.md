@@ -44,7 +44,7 @@ the latest of the reachable channel (a build from the sources, a container witho
 it keeps it and says so. Going back to the tagged version must be requested: `--channel release`.
 
 The harness — its references, its tool catalogue, its checks — is established on the Orkeon the image
-carries (`orkeon-bench doctor` names it: the release 1.4.0), and Orkeon Code and
+carries (`orkeon-bench doctor` names it: the release 1.5.0), and Orkeon Code and
 Orkeon Studio on that same Orkeon: another
 Orkeon in the container is the user's choice, and `doctor` then warns. Say so before updating.
 

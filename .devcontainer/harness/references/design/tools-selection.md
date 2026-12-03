@@ -31,7 +31,8 @@ to work, which tools act on the world, and how to keep each agent's list short.
    extracts meaning and writes; a script checks what it can (principle 6 of `process/workflow.md`).
 2. **Does a built-in tool do it?** Look in § 5 of the reference and check its arguments; prove a call the
    design relies on (§ 4). Built-in first: no code, no test to write, same in Studio. Mail is built-in on
-   main: thirteen `email_*` tools (§ 3).
+   main: thirteen `email_*` tools (§ 3); since 1.5.0 Microsoft Teams too, eleven `chat_*` tools (`orkeon/orkeon-reference.md`
+   § 5), and the browser is `browser` (`firefox` its deprecated name).
 3. **Must the tool itself read or write files, use the network, a key, a .NET library or heavy
    computation?** Yes → **C#**. No → **pure TypeScript** (`toolBuilder`), if the team can be TypeScript.
 4. **Must Studio launch the team?** A C# tool reaches a YAML or TypeScript team only through the harness
@@ -156,7 +157,7 @@ what the task needs; an L2 scripted call proves only that the tool accepts the a
 | `file_write`, `edit_file` (rc.6) | creates, overwrites or appends a file under a `rw`/`rwnd` root; `edit_file` replaces a string in place | writing beside the deliverables, appending twice, `create_backup` leaving timestamped copies | a `deliverable` instead; `/drafts`, `/state` as separate points; `append` only for a registry the design tests (`INV-IDEMP`) |
 | `docx_writer`, `xlsx_writer` | create or overwrite an Office file (`append_to_existing` adds sheets) | same as `file_write` | same |
 | `http_api` | anything the target API does on `POST`/`PUT`/`PATCH`/`DELETE` | an action on the user's behalf; injection driving the URL or body | only when `TEAM.md § Need` authorises the action; its agent reads no untrusted input; `Security:Url:AllowedDomains` on the machine |
-| `shell_command` | whatever an allowed command does, with the host's privileges (since 13461ea a writing command needs every right on the paths it names; outside a container, confined by default since fa46bb5, it sees only its mounts and the system directories, without network) | the default allowlist already reads outside the VFS (V-16); widened allowlists are remote code execution | avoid it: the checks warn on it, and refuse it when the team (or, without a team file, the machine) declares a mail or drive account (`reliability/security.md` § 7); never `AllowInterpreters` |
+| `shell_command` | whatever an allowed command does, with the host's privileges (since 13461ea a writing command needs every right on the paths it names; outside a container, confined by default since fa46bb5, it sees only its mounts and the system directories, without network) | the default allowlist already reads outside the VFS (V-16); widened allowlists are remote code execution | avoid it: the checks warn on it, and refuse it when the team (or, without a team file, the machine) declares a mail, drive or chat account (`reliability/security.md` § 7); never `AllowInterpreters` |
 | `relational_database_query` and family | `query_type: Execute` writes | destructive SQL from a model | read-only credentials — which means a C# tool (§ 3) |
 | `mongodb_query` | `InsertOne`, `UpdateOne`, `DeleteOne` | same | same |
 | `publish_event`, `post_message`, `send_request`, `reply_to` | messages on the in-memory bus of the run | loops between agents | only in teams designed around the bus |
@@ -191,8 +192,10 @@ schema (median about 780), plus its line in the system prompt. The 24ab0d0 build
 83 tools (V-01); since 13461ea the eleven `drive_*` tools as well: 94 (read in the sources); since e44df3f `edit_file`, `glob`,
 `grep` and thirteen code-analysis tools as well: 110 without configuration at f80665f, 8f4de67, 151a762, 0ea39d9, c727c06 and 83cd91d, 111 with a
 decision provider (`system_one_decide`; TypeSafe alone until 151a762); since c101cbd `edge_list` as well: 111, 112 with a decision provider;
-at 1.2.0 `firefox` as well (a Firefox installed on the host, driven over WebDriver BiDi — an acting, network tool,
-§ 5): **112** without configuration, 113 with a decision provider (`orkeon run --list-tools` of the 1.2.0 CLI).
+at 1.2.0 `firefox` as well (a Firefox installed on the host, driven over WebDriver BiDi — an acting, network tool, named
+`browser` since 1.5.0, which drives Chrome, Edge, Brave or Safari too, `firefox` its deprecated name;
+§ 5): 112 without configuration, 113 with a decision provider (`orkeon run --list-tools` of the 1.2.0 CLI); at 1.5.0
+`browser` and the eleven `chat_*` tools as well: **124** without configuration, 125 with a decision provider (the 1.5.0 CLI).
 Since c101cbd the analysis tools, `memory_store`, `session_store` and `session_snip` send their whole schema, so each
 weighs more than it did when it was sent empty.
 

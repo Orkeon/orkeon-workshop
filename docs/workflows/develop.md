@@ -104,7 +104,7 @@ is still created by the harness, with the repository's shared untracked folders 
 volume ([The worktrees on a volume](../guides/docker-modes.md#advanced-the-worktrees-on-a-volume)).
 
 **The product's CLI.** In a checkout of Orkeon, `orkeon` on the PATH is the Orkeon the image carries
-(the release 1.4.0 today), not this code. A command that runs it is refused, and the refusal quotes the command of the
+(the release 1.5.0 today), not this code. A command that runs it is refused, and the refusal quotes the command of the
 checkout, from `repo.yaml`.
 
 **The packs around the code**: `/contrib-*` ([Contribute](./contribute.md)), `/quality-report` and

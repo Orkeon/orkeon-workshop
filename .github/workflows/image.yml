@@ -66,23 +66,25 @@ env:
   # ORKEON_CHANNEL release, ORKEON_COMMIT is the commit of the tag v<ORKEON_VERSION>; with source, a
   # commit of Orkeon's main, built from its sources, ORKEON_VERSION being the release before it.
   # They move together, to the next release of Orkeon, and only after the workshop has been checked
-  # on it (CLAUDE.md). The release 1.4.0 on 2026-11-23 (tag commit 0389fd2): System One's modes and
-  # the decision circuit everywhere (#429-#436), token compaction by default (#432), effort: auto and
-  # the tool bridge (#439, #445), the start-time settings check (#449-#456, #464), the agent-cli
-  # provider (#457, #470); the catalogue keeps its 112 tools. The release 1.3.0 (d81bfab) ended D115.
+  # on it (CLAUDE.md). The release 1.5.0 on 2026-12-01 (tag commit 5efd1e6): the browser tool and its
+  # engines (#440-#444, firefox its deprecated name), the Microsoft Teams chat tools (#446, #485),
+  # human_input forms (#514), shell_command reads kept inside the mounts (#494, #497), Anthropic caching
+  # the conversation of a tool loop (#490); the catalogue grows from 112 to 124 tools. Before it 1.4.0
+  # (0389fd2, 2026-11-23). The release 1.3.0 (d81bfab) ended D115.
   ORKEON_CHANNEL: release
-  ORKEON_VERSION: 1.4.0
-  ORKEON_COMMIT: 0389fd291bde3a29505bea7f109eac32245067b3
+  ORKEON_VERSION: 1.5.0
+  ORKEON_COMMIT: 5efd1e68016f7130e3be0cc4dc0fb05da6f91be2
   # Orkeon Code, written for an Orkeon commit (its .orkeon-version), and Orkeon Studio, whose tag
   # builds against an Orkeon version (its Directory.Packages.props) (D111). ORKEON_CODE_COMMIT, when
   # set, is a commit of Orkeon Code's main the image builds instead of the release ORKEON_CODE_VERSION
   # (D115). Empty since 2026-11-19, when the release 1.0.0-rc.3 held 61c72f8, the last commit pinned.
-  # Orkeon Code 1.0.0 (5606606, 2026-11-23), its first stable release, is written for 0389fd2 (#128)
-  # and runs on the orkeon-repl of the release ORKEON_VERSION. Studio 1.4.0 (tag ccc11e6) builds
-  # against Orkeon 1.4.0, and no longer against 1.3.0.
-  ORKEON_CODE_VERSION: 1.0.0
+  # Orkeon Code 1.1.0 (355f410, 2026-12-01) is written for 5efd1e6, the tag of Orkeon 1.5.0 (its
+  # .orkeon-version), and runs on the orkeon-repl of the release ORKEON_VERSION; its dev questions open
+  # as a tabbed form, which needs Orkeon 1.5.0 (#514). Studio 1.5.0 (tag 2dfcbec) builds against
+  # Orkeon 1.5.0, and no longer against 1.4.0.
+  ORKEON_CODE_VERSION: 1.1.0
   ORKEON_CODE_COMMIT: ""
-  ORKEON_STUDIO_VERSION: 1.4.0
+  ORKEON_STUDIO_VERSION: 1.5.0
   # Publish from main and from version tags of this repository only: never from a pull request,
   # never from a fork.
   PUBLISH: >-
