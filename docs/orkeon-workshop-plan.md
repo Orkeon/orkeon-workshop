@@ -3378,6 +3378,11 @@ refusal. The references state the `shell_command` reads kept inside the mounts �
 workshop, which runs it unconfined (#494, #497) —, `human_input` forms (#514), the conversation cache and the C# changes;
 the docs (both languages) follow Orkeon Code 1.1.0's question forms and the new counts. The image is due, not built (D74).
 
+2026-12-03 — **graphify pinned in the image**: the `image` run of PR #10 failed without cache on `pip install` of graphify's
+head, which requires Python >= 3.11.5 since its 555fb90 (2026-11-18) while bookworm's is 3.11.2 (the image of 86904c8 had
+passed from the cache). The `Dockerfile` installs its f4d660c (2026-11-17, `GRAPHIFY_COMMIT`), the last commit that installs
+there, until the image's Python moves; graphify leaves the helpers that follow their head.
+
 ---
 
 ## 12. Risks and points to check

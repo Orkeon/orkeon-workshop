@@ -115,12 +115,15 @@ ENV PATH="/opt/sonar-scanner/bin:${PATH}"
 # Create symbolic link for python command
 RUN ln -s /usr/bin/python3 /usr/bin/python
 
-# Shell helpers that follow their upstream head on purpose (graphify, claude-usage, RTK, the npm
-# globals except esbuild and ast-grep): nothing a team runs depends on them, and the build cache keeps the
+# Shell helpers that follow their upstream head on purpose (claude-usage, RTK, the npm globals except
+# esbuild and ast-grep): nothing a team runs depends on them, and the build cache keeps the
 # version of the first build until a build without cache (`--no-cache`, or the `no_cache` input
 # of the image workflow) refreshes them.
-# Install graphify (AST knowledge graph — cross-module queries, codebase navigation)
-RUN pip install --break-system-packages git+https://github.com/safishamsi/graphify.git && \
+# Install graphify (AST knowledge graph — cross-module queries, codebase navigation). Pinned, not its head:
+# since 555fb90 (2026-11-18) it requires Python >= 3.11.5, and bookworm's is 3.11.2, so every build without
+# cache failed; f4d660c (2026-11-17) is its last commit that installs here. Move it with the image's Python.
+ARG GRAPHIFY_COMMIT=f4d660ccb104c1658946e958bdcddceee0ed9849
+RUN pip install --break-system-packages "git+https://github.com/safishamsi/graphify.git@${GRAPHIFY_COMMIT}" && \
     graphify --version
 
 # Install Rust toolchain
